@@ -135,6 +135,7 @@ describe('camera background integration', () => {
             MediaStream: TestStream,
             cameraEffects: null,
             screenComposer: null,
+            fileStreamer: null,
             backgroundImage: null,
             backgroundImageSource: null,
             backgroundCustomImageUrl: null,
@@ -250,6 +251,7 @@ describe('camera background integration', () => {
             'getScreenCameraPosition',
             'composeScreenWithCamera',
             'stopScreenComposer',
+            'setShareButtons',
             'changeCamera',
         ]);
     });

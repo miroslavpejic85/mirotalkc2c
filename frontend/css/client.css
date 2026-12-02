@@ -689,6 +689,105 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     background: rgba(76, 175, 80, 0.16);
 }
 
+/* Playback controls of a shared video/audio file */
+#fileStreamBar {
+    position: fixed;
+    z-index: 7;
+    top: max(12px, env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    display: flex;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    margin-inline: auto;
+    padding: 6px 10px;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    color: #ffffff;
+    background: var(--call-dock-bg);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    font-size: 13px;
+    transition: right 0.18s ease;
+}
+
+#fileStreamBar[hidden] {
+    display: none;
+}
+
+@media (min-width: 769px) {
+    body.side-panel-open #fileStreamBar {
+        right: var(--settings-width);
+    }
+}
+
+#fileStreamName {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#fileStreamTime,
+#fileStreamDuration {
+    min-width: 2.8em;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+#fileStreamBar button {
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    padding: 0;
+    border: 1px solid var(--call-control-border);
+    border-radius: 8px;
+    color: #ffffff;
+    background: var(--call-control-bg);
+    cursor: pointer;
+}
+
+#fileStreamBar button:hover {
+    background: var(--call-control-hover);
+}
+
+#fileStreamBar button:focus-visible,
+#fileStreamBar input:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+#fileStreamBar button[aria-pressed='false'] {
+    opacity: 0.55;
+}
+
+#fileStreamBar #fileStreamStopBtn {
+    background: var(--danger-color);
+}
+
+#fileStreamSeek {
+    width: 220px;
+    min-width: 60px;
+    flex: 1 1 auto;
+}
+
+#fileStreamVolume {
+    width: 70px;
+    flex: 0 0 auto;
+}
+
+@media (max-width: 600px) {
+    #fileStreamName,
+    #fileStreamDuration,
+    #fileStreamVolume {
+        display: none;
+    }
+}
+
 .fa-user-slash,
 .fa-microphone-slash,
 .fa-video-slash {

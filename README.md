@@ -91,6 +91,15 @@ The bubble is shown only if your camera is on when you start sharing, and keeps 
 </details>
 
 <details>
+<summary>🎬 Share a video or audio file</summary>
+
+Click the share button and choose **Video or audio file** (on phones, where screen sharing is unavailable, the file picker opens directly). The file is played in your browser and is never uploaded: a **video** is sent instead of your camera, and an **audio** file is sent with your camera still on. Your microphone is mixed with the file, so you can talk over it, and the microphone button mutes only your voice.
+
+A playback bar at the top lets you play/pause, seek, loop, choose whether you hear the file yourself, set the file volume, and stop. Stopping, or reaching the end without loop, returns to your camera and microphone. Video is capped at 1280 x 720 and 30 FPS. Only formats your browser can play are supported (typically MP4/H.264, WebM, MP3, WAV, OGG). Use headphones so your microphone does not pick up the file a second time. Sharing cannot be started or stopped while recording.
+
+</details>
+
+<details>
 <summary>📲 Installable app (PWA)</summary>
 
 MiroTalk C2C can be installed as an app on desktop and phones: own window, dock / home screen icon, no app stores. Open it over HTTPS (or `localhost`) and use the browser's **Install app** / **Add to Home Screen** option.

@@ -309,6 +309,7 @@ describe('screen sharing with the camera bubble', () => {
             MediaStream: TestStream,
             cameraEffects: null,
             screenComposer: null,
+            fileStreamer: null,
             backgroundImage: null,
             backgroundEffectsBusy: false,
             backgroundEffectSelect: { value: 'off' },
@@ -388,6 +389,7 @@ describe('screen sharing with the camera bubble', () => {
             'setScreenCameraPosition',
             'composeScreenWithCamera',
             'stopScreenComposer',
+            'setShareButtons',
         ]);
     });
 

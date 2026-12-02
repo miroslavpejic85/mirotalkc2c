@@ -61,6 +61,7 @@
         <script defer src="../js/background-effects-compositor.js"></script>
         <script defer src="../js/background-effects.js"></script>
         <script defer src="../js/screen-camera.js"></script>
+        <script defer src="../js/file-stream.js"></script>
         <script defer src="../js/client.js"></script>
         <script defer src="../js/translate.js"></script>
         <script defer src="../js/noise-processor.js"></script>
@@ -130,7 +131,7 @@
                         id="initScreenShareBtn"
                         class="action-btn fas fa-desktop"
                         type="button"
-                        aria-label="Share screen"
+                        aria-label="Share screen or file"
                     ></button>
                     <button
                         id="initChatOpenBtn"
@@ -182,7 +183,7 @@
                 id="screenShareBtn"
                 class="action-btn fas fa-desktop"
                 type="button"
-                aria-label="Share screen"
+                aria-label="Share screen or file"
             ></button>
             <button
                 id="recordingBtn"
@@ -213,6 +214,37 @@
                 aria-label="Leave room"
             ></button>
         </div>
+
+        <div id="fileStreamBar" role="region" aria-label="Shared file playback" hidden>
+            <i id="fileStreamIcon" class="fas fa-film" aria-hidden="true"></i>
+            <span id="fileStreamName" class="notranslate"></span>
+            <button id="fileStreamPlayBtn" class="fas fa-pause" type="button" aria-label="Pause"></button>
+            <span id="fileStreamTime" class="notranslate">0:00</span>
+            <input id="fileStreamSeek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Seek" />
+            <span id="fileStreamDuration" class="notranslate">0:00</span>
+            <button
+                id="fileStreamLoopBtn"
+                class="fas fa-repeat"
+                type="button"
+                aria-label="Loop"
+                aria-pressed="false"
+            ></button>
+            <button
+                id="fileStreamMonitorBtn"
+                class="fas fa-headphones"
+                type="button"
+                aria-label="Hear the file myself"
+                aria-pressed="true"
+            ></button>
+            <input id="fileStreamVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="File volume" />
+            <button
+                id="fileStreamStopBtn"
+                class="fas fa-stop"
+                type="button"
+                aria-label="Stop sharing the file"
+            ></button>
+        </div>
+        <input id="fileStreamInput" type="file" accept="video/*,audio/*" aria-label="Video or audio file" hidden />
 
         <div id="settings" role="region" aria-label="Settings">
             <div class="settings-header">

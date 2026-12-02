@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.13
+ * @version 1.5.14
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -66,6 +66,18 @@ const backgroundImageInput = document.getElementById('backgroundImageInput');
 const backgroundImageGrid = document.getElementById('backgroundImageGrid');
 const screenCameraDiv = document.getElementById('screenCameraDiv');
 const screenCameraSelect = document.getElementById('screenCameraSelect');
+const fileStreamInput = document.getElementById('fileStreamInput');
+const fileStreamBar = document.getElementById('fileStreamBar');
+const fileStreamIcon = document.getElementById('fileStreamIcon');
+const fileStreamName = document.getElementById('fileStreamName');
+const fileStreamPlayBtn = document.getElementById('fileStreamPlayBtn');
+const fileStreamTime = document.getElementById('fileStreamTime');
+const fileStreamSeek = document.getElementById('fileStreamSeek');
+const fileStreamDuration = document.getElementById('fileStreamDuration');
+const fileStreamLoopBtn = document.getElementById('fileStreamLoopBtn');
+const fileStreamMonitorBtn = document.getElementById('fileStreamMonitorBtn');
+const fileStreamVolume = document.getElementById('fileStreamVolume');
+const fileStreamStopBtn = document.getElementById('fileStreamStopBtn');
 const videoQualitySelect = document.getElementById('videoQualitySelect');
 const videoFpsDiv = document.getElementById('videoFpsDiv');
 const videoFpsSelect = document.getElementById('videoFpsSelect');
@@ -219,6 +231,8 @@ let noiseSuppressionConstraints = Promise.resolve();
 let microphoneRequest = 0;
 let cameraEffects = null;
 let screenComposer = null; // draws the camera over the shared screen, when enabled
+let fileStreamer = null; // plays the shared video/audio file, when sharing one
+let fileStreamStarting = false;
 // Devices actually in use, to restore the selects when a swap fails or a fallback device was opened
 let activeVideoDeviceId = null;
 let activeAudioDeviceId = null;
@@ -296,7 +310,7 @@ const tooltips = [
     { element: initHideMeBtn, text: 'Hide myself', position: 'top' },
     { element: initVideoBtn, text: 'Toggle video', position: 'top' },
     { element: initAudioBtn, text: 'Toggle audio', position: 'top' },
-    { element: initScreenShareBtn, text: 'Toggle screen sharing', position: 'top' },
+    { element: initScreenShareBtn, text: 'Share screen or file', position: 'top' },
     { element: initChatOpenBtn, text: 'Toggle chat', position: 'top' },
     { element: initSettingsBtn, text: 'Toggle settings', position: 'top' },
     { element: initLeaveBtn, text: 'Leave room', position: 'top' },
@@ -304,7 +318,7 @@ const tooltips = [
     { element: videoBtn, text: 'Toggle video', position: 'top' },
     { element: audioBtn, text: 'Toggle audio', position: 'top' },
     { element: swapCameraBtn, text: 'Swap camera', position: 'top' },
-    { element: screenShareBtn, text: 'Toggle screen sharing', position: 'top' },
+    { element: screenShareBtn, text: 'Share screen or file', position: 'top' },
     { element: recordingBtn, text: 'Toggle recording', position: 'top' },
     { element: chatOpenBtn, text: 'Toggle chat', position: 'top' },
     { element: settingsBtn, text: 'Toggle settings', position: 'top' },
@@ -745,6 +759,7 @@ function handleIceCandidate(config) {
 
 function handleDisconnect() {
     stopCameraEffects();
+    closeFileStreamer(true);
     stopMediaStream(localMediaStream);
     localMediaStream = null;
     cleanupPeerConnections();
@@ -1533,7 +1548,8 @@ function handleEvents() {
     };
     initAudioBtn.onclick = (e) => {
         if (!microphoneAvailable) return showMediaUnavailable('audio');
-        if (hasAudioTrack(localMediaStream)) setLocalAudioStatus(!localMediaStream.getAudioTracks()[0].enabled, e);
+        const micTrack = getLocalMicTrack();
+        if (micTrack) setLocalAudioStatus(!micTrack.enabled, e);
     };
     initVideoBtn.onclick = (e) => {
         if (!cameraAvailable) return showMediaUnavailable('video');
@@ -1551,23 +1567,25 @@ function handleEvents() {
     audioBtn.onclick = (e) => {
         if (!microphoneAvailable) return showMediaUnavailable('audio');
         if (isPushToTalkActive) return;
-        if (hasAudioTrack(localMediaStream)) setLocalAudioStatus(!localMediaStream.getAudioTracks()[0].enabled, e);
+        const micTrack = getLocalMicTrack();
+        if (micTrack) setLocalAudioStatus(!micTrack.enabled, e);
     };
     videoBtn.onclick = (e) => {
         if (!cameraAvailable) return showMediaUnavailable('video');
         if (hasVideoTrack(localMediaStream)) setLocalVideoStatus(!localMediaStream.getVideoTracks()[0].enabled, e);
     };
-    if (!isMobileDevice && (navigator.getDisplayMedia || navigator.mediaDevices.getDisplayMedia)) {
+    if (canShareScreen() || canShareFile()) {
         initScreenShareBtn.onclick = async () => {
-            await toggleScreenSharing();
+            await handleShareBtnClick();
         };
         screenShareBtn.onclick = async () => {
-            await toggleScreenSharing();
+            await handleShareBtnClick();
         };
-        screenCameraDiv.hidden = !ScreenCameraComposer.supported();
+        screenCameraDiv.hidden = !canShareScreen() || !ScreenCameraComposer.supported();
         screenCameraSelect.onchange = () => {
             setScreenCameraPosition(screenCameraSelect.value);
         };
+        if (canShareFile()) handleFileStreamEvents();
     } else {
         elemDisplay(initScreenShareBtn, false);
         elemDisplay(screenShareBtn, false);
@@ -2197,6 +2215,11 @@ async function toggleScreenSharing() {
             handleScreenTrackEnded(newStream.getVideoTracks()[0]);
             newStream = await composeScreenWithCamera(newStream);
         } else {
+            if (fileStreamer) {
+                // The microphone is opened again below, like after screen sharing
+                isMyAudioActiveBefore = fileStreamer.micTrack?.enabled ?? isMyAudioActiveBefore;
+                closeFileStreamer(true);
+            }
             if (screenComposer) {
                 // Release the camera shown over the screen before opening it again
                 stopScreenComposer();
@@ -2238,12 +2261,7 @@ async function toggleScreenSharing() {
                 window.myVideo.style.objectFit =
                     isScreenStreaming || localStorageConfig.video.settings.aspect_ratio ? 'contain' : 'cover';
             }
-            if (initScreenShareBtn)
-                initScreenShareBtn.className =
-                    'action-btn ' + (isScreenStreaming ? className.screenOff : className.screenOn);
-            if (screenShareBtn)
-                screenShareBtn.className =
-                    'action-btn ' + (isScreenStreaming ? className.screenOff : className.screenOn);
+            setShareButtons(isScreenStreaming);
 
             if (!isScreenStreaming) {
                 setLocalAudioStatus(isMyAudioActiveBefore);
@@ -2319,6 +2337,195 @@ function stopScreenComposer() {
     const composer = screenComposer;
     screenComposer = null;
     composer?.stop();
+}
+
+function canShareScreen() {
+    return !isMobileDevice && !!(navigator.getDisplayMedia || navigator.mediaDevices?.getDisplayMedia);
+}
+
+function canShareFile() {
+    return typeof FileStreamer !== 'undefined' && FileStreamer.supported();
+}
+
+function canStartSharing() {
+    if (backgroundEffectsBusy) return false;
+    if (recording && recording.isStreamRecording()) {
+        popupMessage('toast', 'Recording', 'Cannot start sharing while recording', 'top', null, 'warning');
+        return false;
+    }
+    return true;
+}
+
+function setShareButtons(active) {
+    const name = 'action-btn ' + (active ? className.screenOff : className.screenOn);
+    if (initScreenShareBtn) initScreenShareBtn.className = name;
+    if (screenShareBtn) screenShareBtn.className = name;
+}
+
+// While sharing a file the microphone is mixed with the file audio: (un)muting only affects the microphone
+function getLocalMicTrack() {
+    return fileStreamer ? fileStreamer.micTrack : localMediaStream?.getAudioTracks()[0];
+}
+
+async function handleShareBtnClick() {
+    if (fileStreamer) return stopFileStream();
+    if (isScreenStreaming) return toggleScreenSharing();
+    const source = await chooseShareSource();
+    if (source === 'screen') return toggleScreenSharing();
+    if (source === 'file') openFileStreamPicker();
+}
+
+/**
+ * @returns {Promise<'screen'|'file'|null>}
+ */
+async function chooseShareSource() {
+    if (!canShareFile()) return 'screen';
+    if (!canShareScreen()) return 'file';
+    const result = await Swal.fire({
+        background: swal.background,
+        position: 'center',
+        title: 'What do you want to share?',
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-desktop"></i> Screen',
+        denyButtonText: '<i class="fas fa-film"></i> Video or audio file',
+        denyButtonColor: '#376df9',
+        cancelButtonText: 'Cancel',
+        showClass: { popup: 'animate__animated animate__zoomIn animate__faster' },
+        hideClass: { popup: 'animate__animated animate__zoomOut animate__faster' },
+    });
+    if (result.isConfirmed) return 'screen';
+    if (result.isDenied) return 'file';
+    return null;
+}
+
+function openFileStreamPicker() {
+    if (!canStartSharing()) return;
+    fileStreamInput.value = '';
+    fileStreamInput.click();
+}
+
+function handleFileStreamEvents() {
+    fileStreamInput.onchange = () => {
+        const file = fileStreamInput.files[0];
+        fileStreamInput.value = '';
+        if (file) startFileStream(file);
+    };
+    fileStreamPlayBtn.onclick = () => fileStreamer?.togglePlay();
+    fileStreamSeek.oninput = () => fileStreamer?.seek(Number(fileStreamSeek.value));
+    fileStreamLoopBtn.onclick = () => fileStreamer?.setLoop(!fileStreamer.loop);
+    fileStreamMonitorBtn.onclick = () => {
+        if (!fileStreamer) return;
+        const enabled = fileStreamMonitorBtn.getAttribute('aria-pressed') !== 'true';
+        fileStreamer.setMonitor(enabled);
+        fileStreamMonitorBtn.setAttribute('aria-pressed', String(enabled));
+    };
+    fileStreamVolume.oninput = () => fileStreamer?.setVolume(Number(fileStreamVolume.value));
+    fileStreamStopBtn.onclick = () => stopFileStream();
+}
+
+/**
+ * Send a local video/audio file instead of the camera (video) or together with the camera (audio),
+ * with the microphone mixed in
+ * @param {File} file
+ */
+async function startFileStream(file) {
+    if (fileStreamer || fileStreamStarting || isScreenStreaming || !canStartSharing()) return;
+    const kind = FileStreamer.getKind(file);
+    if (!kind) {
+        return popupMessage('toast', 'Share file', 'Please choose a video or audio file', 'top', null, 'warning');
+    }
+    const streamer = new FileStreamer(file, kind);
+    let stream;
+    fileStreamStarting = true;
+    try {
+        stream = await streamer.start(getLocalMicTrack() || null);
+    } catch (err) {
+        console.error('[Error] startFileStream', err);
+        streamer.stop(false);
+        return popupMessage('warning', 'Share file', 'Unable to share this file: ' + err.message);
+    } finally {
+        fileStreamStarting = false;
+    }
+
+    fileStreamer = streamer;
+    streamer.onended = () => stopFileStream();
+    streamer.onupdate = () => updateFileStreamBar();
+    if (streamer.kind === 'video') {
+        isMyVideoActiveBefore = localMediaStream?.getVideoTracks()[0]?.enabled ?? false;
+        stopCameraEffects();
+        localMediaStream?.getVideoTracks().forEach((track) => track.stop());
+        refreshMyAudioAndVideoStreamToPeers(stream);
+        setLocalScreenStatus(true);
+        updateBackgroundControls();
+        if (window.myVideo) {
+            window.myVideo.className = '';
+            window.myVideo.style.objectFit = 'contain';
+        }
+    } else {
+        // Audio only: keep sending the camera as it is
+        const videoTracks = localMediaStream?.getVideoTracks() || [];
+        refreshMyAudioAndVideoStreamToPeers(new MediaStream([...videoTracks, ...stream.getAudioTracks()]));
+    }
+    setShareButtons(true);
+    showFileStreamBar(file.name, streamer.kind);
+}
+
+async function stopFileStream() {
+    const streamer = fileStreamer;
+    if (!streamer) return;
+    if (recording && recording.isStreamRecording()) {
+        return popupMessage(
+            'toast',
+            'Recording',
+            'Cannot stop sharing the file while recording',
+            'top',
+            null,
+            'warning'
+        );
+    }
+    // Back to the camera and microphone, like after screen sharing
+    if (streamer.kind === 'video') return toggleScreenSharing();
+    const micTrack = streamer.micTrack;
+    closeFileStreamer(false);
+    const videoTracks = localMediaStream?.getVideoTracks() || [];
+    refreshMyAudioAndVideoStreamToPeers(new MediaStream([...videoTracks, ...(micTrack ? [micTrack] : [])]));
+    setShareButtons(false);
+}
+
+/**
+ * @param {boolean} stopMic also stop the microphone (true when it is opened again right after)
+ */
+function closeFileStreamer(stopMic) {
+    const streamer = fileStreamer;
+    fileStreamer = null;
+    streamer?.stop(stopMic);
+    fileStreamBar.hidden = true;
+}
+
+function showFileStreamBar(name, kind) {
+    fileStreamName.textContent = name;
+    fileStreamName.title = name;
+    fileStreamIcon.className = kind === 'video' ? 'fas fa-film' : 'fas fa-music';
+    fileStreamVolume.value = '1';
+    fileStreamMonitorBtn.setAttribute('aria-pressed', 'true');
+    fileStreamBar.hidden = false;
+    updateFileStreamBar();
+}
+
+function updateFileStreamBar() {
+    const streamer = fileStreamer;
+    if (!streamer) return;
+    const duration = Number.isFinite(streamer.duration) ? streamer.duration : 0;
+    fileStreamPlayBtn.className = streamer.paused ? 'fas fa-play' : 'fas fa-pause';
+    fileStreamPlayBtn.setAttribute('aria-label', streamer.paused ? 'Play' : 'Pause');
+    fileStreamTime.textContent = FileStreamer.formatTime(streamer.currentTime);
+    fileStreamDuration.textContent = FileStreamer.formatTime(duration);
+    fileStreamSeek.max = String(duration);
+    fileStreamSeek.disabled = !duration;
+    // Do not fight the user while dragging the seek bar
+    if (!fileStreamSeek.matches(':active')) fileStreamSeek.value = String(streamer.currentTime);
+    fileStreamLoopBtn.setAttribute('aria-pressed', String(streamer.loop));
 }
 
 function changeCamera(deviceId = false) {
@@ -2730,15 +2937,8 @@ function showMediaUnavailable(kind) {
  */
 async function retryMediaAccess(kinds) {
     if (isRetryingMedia || !kinds.length) return;
-    if (isScreenStreaming) {
-        return popupMessage(
-            'toast',
-            'Screen sharing',
-            'Stop screen sharing to retry the camera/microphone',
-            'top',
-            null,
-            'warning'
-        );
+    if (isScreenStreaming || fileStreamer) {
+        return popupMessage('toast', 'Sharing', 'Stop sharing to retry the camera/microphone', 'top', null, 'warning');
     }
     if (recording && recording.isStreamRecording()) {
         return popupMessage(
@@ -2937,9 +3137,8 @@ function setLocalScreenStatus(active = false, e = false) {
 }
 
 function setAudioButtons(active, e = false) {
-    if (localMediaStream.getAudioTracks()[0]) {
-        localMediaStream.getAudioTracks()[0].enabled = active;
-    }
+    const micTrack = getLocalMicTrack();
+    if (micTrack) micTrack.enabled = active;
     if (e) e.target.className = active ? className.audioOn : className.audioOff;
     if (window.myAudioStatusIcon) window.myAudioStatusIcon.className = active ? className.audioOn : className.audioOff;
     if (audioBtn) audioBtn.className = 'action-btn ' + (active ? className.audioOn : className.audioOff);
@@ -3882,6 +4081,16 @@ async function fallbackNoiseSuppression(stream, processor, isCurrent) {
 }
 
 function replaceLocalAudioTrack(stream) {
+    if (fileStreamer) {
+        // Swap the microphone mixed with the shared file, the file keeps playing
+        const track = stream.getAudioTracks()[0];
+        if (!track) return;
+        track.enabled = isAudioStreaming;
+        const previous = fileStreamer.micTrack;
+        fileStreamer.setMicTrack(track);
+        if (previous && previous !== track) previous.stop();
+        return;
+    }
     localMediaStream?.getAudioTracks().forEach((track) => {
         if (!stream.getAudioTracks().includes(track)) track.stop();
         localMediaStream.removeTrack(track);
@@ -3996,6 +4205,7 @@ window.onbeforeunload = function (e) {
     saveLocalStorageConfig();
     saveRecording();
     stopCameraEffects();
+    fileStreamer?.stop();
     stopMediaStream(localMediaStream);
     cleanupPeerConnections();
     cleanupPeerMediaElements();

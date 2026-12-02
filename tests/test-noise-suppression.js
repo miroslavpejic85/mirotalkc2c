@@ -276,6 +276,7 @@ describe('client noise suppression lifecycle', () => {
             notifyBusyDevice() {},
             restoreDeviceSelect() {},
             isAudioStreaming: true,
+            fileStreamer: null,
             isSafari: false,
             isFirefox: false,
             recording: null,
