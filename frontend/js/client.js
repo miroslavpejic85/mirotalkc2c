@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.15
+ * @version 1.5.16
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -3354,20 +3354,24 @@ function handleVideoZoom(videoMedia, videoWrap, videoAvatarImage) {
 
     let zoom = 1;
 
+    // Tilt-wheel / horizontal swipe (deltaY 0) must not zoom; leave it to native horizontal scrolling
+    const isHorizontalWheel = (e) => e.deltaY === 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY);
+
     if (!isMobileDevice) {
         if (zoom_center_mode) {
             videoMedia.addEventListener('wheel', (e) => {
+                if (isHorizontalWheel(e)) return;
                 e.preventDefault();
                 if (isVideoOf()) return;
-                const delta = e.wheelDelta ? e.wheelDelta : -e.deltaY;
                 const zoomDirection = e.deltaY > 0 ? 'zoom-out' : 'zoom-in';
-                delta > 0 ? (zoom *= 1.2) : (zoom /= 1.2);
+                zoomDirection === 'zoom-in' ? (zoom *= 1.2) : (zoom /= 1.2);
                 zoom = Math.max(min_zoom, Math.min(max_zoom, zoom));
                 videoMedia.style.transform = `scale(${zoom})`;
                 videoMedia.style.cursor = zoom === 1 ? 'pointer' : zoomDirection;
             });
         } else {
             videoMedia.addEventListener('wheel', (e) => {
+                if (isHorizontalWheel(e)) return;
                 e.preventDefault();
                 if (isVideoOf()) return;
                 const rect = videoWrap.getBoundingClientRect();
