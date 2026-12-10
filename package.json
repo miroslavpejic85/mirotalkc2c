@@ -1,6 +1,6 @@
 {
     "name": "mirotalkc2c",
-    "version": "1.5.16",
+    "version": "1.5.17",
     "description": "A free WebRTC Cam-2-Cam browser-based video calls",
     "main": "server.js",
     "scripts": {
@@ -40,7 +40,7 @@
     "dependencies": {
         "@mattermost/client": "11.9.0",
         "@ngrok/ngrok": "1.8.1",
-        "@sentry/node": "^11.25.0",
+        "@sentry/node": "^11.26.0",
         "colors": "^1.4.0",
         "compression": "^1.8.2",
         "cors": "^2.8.6",
@@ -52,7 +52,7 @@
         "helmet": "^9.0.0",
         "httpolyglot": "0.1.2",
         "js-yaml": "^5.6.0",
-        "jsdom": "^31.0.1",
+        "jsdom": "^31.1.0",
         "nodemailer": "^10.6.6",
         "socket.io": "^4.8.4",
         "swagger-ui-express": "5.0.1",

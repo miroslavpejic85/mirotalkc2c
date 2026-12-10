@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.16
+ * @version 1.5.17
  */
 
 require('dotenv').config();
@@ -38,6 +38,7 @@ const queryJoin = '/join?room=test&name=test';
 const queryRoom = '/?room=test';
 const packageJson = require('../package.json');
 const { getPwaConfig, isPwaEnabled, applyPwaSection, buildWebManifest, buildServiceWorker } = require('./pwa');
+const { applySnowSection } = require('./snow');
 
 // Email alerts and notifications
 const nodemailer = require('./lib/nodemailer');
@@ -184,9 +185,13 @@ const OIDCAuth = function (req, res, next) {
 const frontendDir = path.join(__dirname, '../', 'frontend');
 const htmlClient = path.join(__dirname, '../', 'frontend/html/client.html');
 const htmlHome = path.join(__dirname, '../', 'frontend/html/home.html');
-const htmlHomeContent = applyPwaSection(
-    fs.readFileSync(htmlHome, 'utf8').replace(/{{APP_VERSION}}/g, `v${packageJson.version}`),
-    pwaConfig
+const snowEnabled = getEnvBoolean(process.env.SHOW_SNOW, true);
+const htmlHomeContent = applySnowSection(
+    applyPwaSection(
+        fs.readFileSync(htmlHome, 'utf8').replace(/{{APP_VERSION}}/g, `v${packageJson.version}`),
+        pwaConfig
+    ),
+    snowEnabled
 );
 const htmlClientContent = applyPwaSection(fs.readFileSync(htmlClient, 'utf8'), pwaConfig);
 const htmlPrivacy = path.join(__dirname, '../', 'frontend/html/privacy.html');
