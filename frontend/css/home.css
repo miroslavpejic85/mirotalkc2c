@@ -155,14 +155,17 @@ a {
     display: inline-flex;
     flex: 0 0 auto;
 }
-/* Seasonal hat, tilted over the top-left of the logo */
+/* Seasonal hat on the logo's top dome; percentages scale with the logo, tweak the vars for a custom logo */
 .santa-hat {
+    --santa-hat-x: 22%;
+    --santa-hat-y: -44%;
+    --santa-hat-rotate: 12deg;
     position: absolute;
-    top: -15px;
-    left: -9px;
-    width: 32px;
-    height: 28px;
-    transform: rotate(-16deg);
+    top: var(--santa-hat-y);
+    left: var(--santa-hat-x);
+    width: 94%;
+    height: 82%;
+    transform: rotate(var(--santa-hat-rotate));
     filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
     pointer-events: none;
 }
