@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.18
+ * @version 1.5.20
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -2389,7 +2389,6 @@ async function chooseShareSource() {
         showCancelButton: true,
         confirmButtonText: '<i class="fas fa-desktop"></i> Screen',
         denyButtonText: '<i class="fas fa-film"></i> Video or audio file',
-        denyButtonColor: '#376df9',
         cancelButtonText: 'Cancel',
         showClass: { popup: 'animate__animated animate__zoomIn animate__faster' },
         hideClass: { popup: 'animate__animated animate__zoomOut animate__faster' },

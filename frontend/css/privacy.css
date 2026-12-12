@@ -116,10 +116,10 @@ body {
     align-items: center;
     justify-content: center;
     gap: 9px;
-    border-radius: var(--radius);
-    color: #ffffff;
+    border-radius: 999px;
+    color: var(--accent-contrast, #ffffff);
     background: var(--accent-solid, var(--accent));
-    box-shadow: 0 8px 18px rgba(49, 92, 245, 0.2);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
     font-size: 0.86rem;
     font-weight: 700;
     text-decoration: none;
@@ -136,7 +136,7 @@ body {
 .privacy-logo a:focus-visible,
 .privacy-body a:focus-visible,
 .privacy-footer .btn-agree:focus-visible {
-    outline: 3px solid rgba(49, 92, 245, 0.28);
+    outline: 3px solid rgba(var(--accent-rgb), 0.35);
     outline-offset: 3px;
 }
 

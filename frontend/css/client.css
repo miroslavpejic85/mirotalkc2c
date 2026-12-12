@@ -9,7 +9,7 @@
     --font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --font-display: 'Manrope', 'DM Sans', system-ui, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --focus-ring: 0 0 0 3px rgba(115, 145, 255, 0.55);
+    --focus-ring: 0 0 0 3px rgba(255, 255, 255, 0.55);
     --primary-color: #202123;
     --primary-color-rgb: 32, 33, 35;
     --secondary-color: #45494c;
@@ -24,7 +24,8 @@
     --chat-sender-color: #b0b8c1;
     --chat-message-text: #ffffff;
     --chat-message-bg: #282b31;
-    --chat-sent-bg: #376df9;
+    --chat-sent-bg: #e9eaec;
+    --chat-sent-text: #121316;
     --chat-received-bg: #25282e;
     --chat-message-hover: rgba(255, 255, 255, 0.07);
     --chat-footer-bg: #202123;
@@ -36,7 +37,9 @@
     --btn-bg: #f5f5f5;
     --btn-color: #ffffff;
     --text-color: #f5f5f5;
-    --accent-color: #376df9;
+    --accent-color: #ffffff;
+    --accent-contrast: #121316;
+    --accent-glow: rgba(255, 255, 255, 0.18);
     --danger-color: #ff4d4d;
     --success-color: #4caf50;
     --hover-color: #fdfdfd;
@@ -62,20 +65,24 @@
     --panel-section-bg: rgba(255, 255, 255, 0.035);
     --panel-shadow: -16px 0 40px rgba(0, 0, 0, 0.28);
     --toggle-bg: #55585e;
-    --toggle-active-bg: #4f74f8;
+    --toggle-active-bg: #ffffff;
+    --toggle-active-thumb: #121316;
     --toggle-thumb: #ffffff;
     --toggle-thumb-border: rgba(0, 0, 0, 0.12);
     --call-dock-bg: rgba(18, 19, 22, 0.78);
     --call-control-bg: rgba(255, 255, 255, 0.1);
     --call-control-hover: rgba(255, 255, 255, 0.18);
     --call-control-border: rgba(255, 255, 255, 0.14);
+    --call-control-size: 3rem;
+    --call-control-off-bg: #ffffff;
+    --call-control-off-color: #121316;
     --loading-bg: #27282b;
     --loading-border: rgba(255, 255, 255, 0.12);
     --loading-text: #f5f5f5;
     --loading-text-muted: rgba(255, 255, 255, 0.66);
     --loading-ring: rgba(255, 255, 255, 0.1);
     --loading-ring-soft: rgba(255, 255, 255, 0.06);
-    --loading-ring-active: #7391ff;
+    --loading-ring-active: #ffffff;
     --loading-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
     --qr-heading-color: #54d996;
     --qr-link-color: #8aa2ff;
@@ -99,13 +106,14 @@
     --chat-sender-color: #62656c;
     --chat-message-text: #202123;
     --chat-message-bg: #e4e7ed;
-    --chat-sent-bg: #315cf5;
+    --chat-sent-bg: #202123;
+    --chat-sent-text: #ffffff;
     --chat-received-bg: #e4e7ed;
     --chat-message-hover: #d9dde5;
     --chat-footer-bg: #ffffff;
     --chat-input-bg: #f0f2f5;
     --chat-button-bg: #eef0f4;
-    --chat-button-color: #315cf5;
+    --chat-button-color: #202123;
     --chat-empty-title: #303238;
     --chat-empty-text: #6b6e76;
     --panel-bg: #ffffff;
@@ -120,16 +128,17 @@
     --panel-section-bg: #f7f8fa;
     --panel-shadow: -16px 0 40px rgba(32, 33, 35, 0.14);
     --toggle-bg: #c9cdd5;
-    --toggle-active-bg: #315cf5;
+    --toggle-active-bg: #202123;
+    --toggle-active-thumb: #ffffff;
     --toggle-thumb: #ffffff;
     --toggle-thumb-border: rgba(32, 33, 35, 0.16);
     --loading-bg: #ffffff;
     --loading-border: rgba(32, 33, 35, 0.12);
     --loading-text: #202123;
     --loading-text-muted: #62656c;
-    --loading-ring: rgba(49, 92, 245, 0.12);
-    --loading-ring-soft: rgba(49, 92, 245, 0.07);
-    --loading-ring-active: #315cf5;
+    --loading-ring: rgba(32, 33, 35, 0.12);
+    --loading-ring-soft: rgba(32, 33, 35, 0.07);
+    --loading-ring-active: #202123;
     --loading-shadow: 0 20px 60px rgba(32, 33, 35, 0.16);
     --qr-heading-color: #147044;
     --qr-link-color: #244fc7;
@@ -139,7 +148,10 @@
     --swal-backdrop: rgba(24, 28, 36, 0.28);
     --panel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23202123' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E");
     --box-shadow: 0 12px 30px rgba(32, 33, 35, 0.18);
-    --focus-ring: 0 0 0 3px rgba(49, 92, 245, 0.45);
+    --focus-ring: 0 0 0 3px rgba(32, 33, 35, 0.45);
+    --accent-color: #202123;
+    --accent-contrast: #ffffff;
+    --accent-glow: rgba(32, 33, 35, 0.14);
 }
 
 * {
@@ -274,11 +286,11 @@ body {
     flex-wrap: nowrap;
     justify-content: center;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     max-width: 100%;
-    padding: 6px;
+    padding: 8px 10px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
+    border-radius: 999px;
     background: var(--call-dock-bg);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(16px);
@@ -428,13 +440,13 @@ body {
 
 .action-btn {
     position: relative;
-    width: 2.75rem;
-    height: 2.75rem;
-    min-width: 2.75rem;
+    width: var(--call-control-size);
+    height: var(--call-control-size);
+    min-width: var(--call-control-size);
     flex: 0 0 auto;
     padding: 0;
     border: 1px solid var(--call-control-border);
-    border-radius: 9px;
+    border-radius: 50%;
     color: var(--btn-color);
     background: var(--call-control-bg);
     backdrop-filter: blur(10px);
@@ -443,7 +455,7 @@ body {
         0 3px 10px rgba(0, 0, 0, 0.22),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
     cursor: pointer;
-    font-size: 0.95rem;
+    font-size: 1rem;
     text-align: center;
     overflow: hidden;
     transition:
@@ -481,43 +493,42 @@ body {
     transform: none;
 }
 
-/* Invite actions are the primary next step while waiting */
+/* Invite actions are the primary next step while waiting: outlined, so they don't read as an "off" toggle */
 #copyRoomBtn,
 #shareRoomBtn {
-    border-color: rgba(115, 145, 255, 0.6);
+    border: 2px solid rgba(255, 255, 255, 0.85);
     color: #ffffff;
-    background: rgba(55, 109, 249, 0.85);
+    background: rgba(255, 255, 255, 0.14);
 }
 
 #copyRoomBtn:hover,
 #shareRoomBtn:hover {
-    border-color: rgba(160, 182, 255, 0.8);
-    background: var(--accent-color);
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.24);
 }
 
 /* Open state for panel toggles (chat, settings) */
 .action-btn[aria-expanded='true'] {
-    border-color: rgba(115, 145, 255, 0.75);
+    border-color: rgba(255, 255, 255, 0.6);
     color: #ffffff;
-    background: rgba(55, 109, 249, 0.42);
+    background: rgba(255, 255, 255, 0.24);
 }
 
-#audioBtn.fa-microphone,
-#initAudioBtn.fa-microphone,
-#videoBtn.fa-video,
-#initVideoBtn.fa-video {
-    border-color: rgba(76, 175, 80, 0.58);
-    color: var(--success-color);
-    background: rgba(76, 175, 80, 0.16);
+/* Off / attention state (muted mic, camera off, hidden self-view, sharing screen): inverted to white */
+.action-btn.fa-microphone-slash,
+.action-btn.fa-video-slash,
+.action-btn.fa-user-slash,
+.action-btn.fa-stop-circle {
+    border-color: var(--call-control-off-bg);
+    color: var(--call-control-off-color) !important;
+    background: var(--call-control-off-bg) !important;
 }
 
-#audioBtn.fa-microphone-slash,
-#initAudioBtn.fa-microphone-slash,
-#videoBtn.fa-video-slash,
-#initVideoBtn.fa-video-slash {
-    border-color: rgba(255, 77, 77, 0.58);
-    color: var(--danger-color);
-    background: rgba(255, 77, 77, 0.16);
+.action-btn.fa-microphone-slash:hover,
+.action-btn.fa-video-slash:hover,
+.action-btn.fa-user-slash:hover,
+.action-btn.fa-stop-circle:hover {
+    background: #e6e6e6 !important;
 }
 
 #leaveBtn,
@@ -628,12 +639,12 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     width: fit-content;
     max-width: calc(100% - 24px);
     margin-inline: auto;
-    padding: 6px;
+    padding: 8px 10px;
     justify-content: center;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 12px;
+    border-radius: 999px;
     background: var(--call-dock-bg);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(16px);
@@ -652,9 +663,9 @@ body.waiting-bar-reserved #waitingOverlayBottom {
 
 #buttonsBar .action-control {
     position: relative;
-    width: 2.75rem;
-    height: 2.75rem;
-    min-width: 2.75rem;
+    width: var(--call-control-size);
+    height: var(--call-control-size);
+    min-width: var(--call-control-size);
     flex: 0 0 auto;
 }
 
@@ -678,15 +689,16 @@ body.waiting-bar-reserved #waitingOverlayBottom {
 }
 
 #buttonsBar #audioControl.ptt-enabled:not(.ptt-transmitting) > #audioBtn {
-    border-color: rgba(255, 77, 77, 0.58);
-    color: var(--danger-color);
-    background: rgba(255, 77, 77, 0.16);
+    border-color: var(--call-control-off-bg);
+    color: var(--call-control-off-color) !important;
+    background: var(--call-control-off-bg) !important;
 }
 
 #buttonsBar #audioControl.ptt-transmitting > #audioBtn {
-    border-color: rgba(76, 175, 80, 0.58);
-    color: var(--success-color);
-    background: rgba(76, 175, 80, 0.16);
+    border-color: rgba(255, 255, 255, 0.6);
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.24) !important;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
 }
 
 /* Playback controls of a shared video/audio file */
@@ -808,8 +820,8 @@ body.waiting-bar-reserved #waitingOverlayBottom {
 .action-btn[data-media-unavailable='true']::after {
     content: '!';
     position: absolute;
-    top: 3px;
-    right: 3px;
+    top: 5px;
+    right: 5px;
     width: 14px;
     height: 14px;
     color: #1a1d27;
@@ -828,8 +840,8 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     .waiting-buttons,
     #buttonsBar {
         justify-content: flex-start;
-        gap: 4px;
-        padding: 5px;
+        gap: 5px;
+        padding: 6px;
         overflow-x: auto;
         scrollbar-width: none;
     }
@@ -847,8 +859,8 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     #buttonsBar > .action-btn,
     #buttonsBar > .action-control,
     .waiting-buttons .action-btn {
-        flex: 0 1 2.75rem;
-        width: 2.75rem;
+        flex: 0 1 2.875rem;
+        width: 2.875rem;
         min-width: 2.125rem;
         height: auto;
         aspect-ratio: 1;
@@ -993,8 +1005,8 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
 }
 
 .videoHeader button:hover {
-    border-color: rgba(115, 145, 255, 0.72);
-    background: rgba(55, 109, 249, 0.82);
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.22);
     color: #fff;
     transform: none;
     box-shadow: none;
@@ -1006,7 +1018,7 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
 
 .videoHeader button:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(115, 145, 255, 0.32);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45);
 }
 
 .videoHeader .peerVolumeControl {
@@ -1035,7 +1047,7 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     display: none;
     width: 80px;
     margin: 0 8px;
-    accent-color: rgb(55, 109, 249);
+    accent-color: #ffffff;
     cursor: pointer;
 }
 
@@ -1288,8 +1300,8 @@ video::-webkit-media-controls {
     width: 30px;
     height: 30px;
     place-items: center;
-    border-radius: 7px;
-    color: var(--accent-color);
+    border-radius: 50%;
+    color: var(--panel-text-color);
     background: var(--panel-control-bg);
     font-size: 0.85rem;
 }
@@ -1306,7 +1318,7 @@ video::-webkit-media-controls {
     color: var(--panel-text-color);
     font-size: 0.85rem;
     padding: 0;
-    border-radius: 7px;
+    border-radius: 50%;
     cursor: pointer;
     transition: all 0.2s ease;
     box-shadow: none;
@@ -1358,8 +1370,8 @@ video::-webkit-media-controls {
     width: 22px;
     height: 22px;
     place-items: center;
-    border-radius: 6px;
-    color: var(--accent-color);
+    border-radius: 50%;
+    color: var(--panel-text-muted);
     background: var(--panel-control-bg);
     font-size: 0.68rem;
 }
@@ -1455,7 +1467,7 @@ video::-webkit-media-controls {
 #settings select:focus {
     outline: none;
     border-color: var(--accent-color);
-    box-shadow: 0 0 0 3px rgba(55, 109, 249, 0.15);
+    box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 /* Camera background image picker */
@@ -1509,7 +1521,7 @@ video::-webkit-media-controls {
 
 #backgroundEffectsSection .camera-bg-card.active {
     border-color: var(--accent-color);
-    box-shadow: 0 0 0 3px rgba(55, 109, 249, 0.15);
+    box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 #backgroundEffectsSection .camera-bg-card.active::after {
@@ -1523,7 +1535,7 @@ video::-webkit-media-controls {
     height: 15px;
     border-radius: 50%;
     background: var(--accent-color);
-    color: #fff;
+    color: var(--accent-contrast);
     font-family: 'Font Awesome 6 Free';
     font-size: 0.5rem;
     font-weight: 900;
@@ -1694,7 +1706,7 @@ video::-webkit-media-controls {
 --------------------------------------------------------------*/
 
 .swal2-popup .swal2-styled:focus {
-    box-shadow: 0 0 0 3px rgba(55, 109, 249, 0.24) !important;
+    box-shadow: 0 0 0 3px var(--accent-glow) !important;
 }
 
 .swal2-title,
@@ -1748,17 +1760,39 @@ video::-webkit-media-controls {
     width: min(32rem, calc(100vw - 24px)) !important;
     padding: 1.5rem !important;
     border: 1px solid var(--swal-border) !important;
-    border-radius: 12px !important;
+    border-radius: 20px !important;
     background: var(--swal-bg) !important;
     box-shadow: var(--swal-shadow) !important;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
 }
 
+/* Neutral info/question icons; warning, error and success keep their meaning colors */
+.swal2-icon.swal2-info,
+.swal2-icon.swal2-question {
+    border-color: var(--panel-border) !important;
+    color: var(--panel-text-color) !important;
+}
+
+.swal2-popup .swal2-footer {
+    border-top-color: var(--swal-border);
+}
+
+.swal2-popup .swal2-footer a {
+    color: var(--panel-text-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.swal2-popup .swal2-footer a:hover {
+    color: var(--panel-text-color);
+}
+
 .swal2-popup.swal2-toast {
     position: relative;
     padding-right: 2.2em !important;
     border: 1px solid var(--swal-border) !important;
+    border-radius: 14px !important;
     background: var(--swal-bg) !important;
     box-shadow: var(--swal-shadow) !important;
 }
@@ -1791,8 +1825,9 @@ video::-webkit-media-controls {
 .swal2-popup .swal2-styled.swal2-deny {
     min-height: 42px;
     margin: 0;
-    padding: 0 18px;
-    border-radius: 8px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: 999px;
     font-size: 0.88rem;
     font-weight: 700;
     box-shadow: none;
@@ -1800,6 +1835,15 @@ video::-webkit-media-controls {
 
 .swal2-popup .swal2-styled.swal2-confirm {
     background: var(--accent-color) !important;
+    color: var(--accent-contrast) !important;
+}
+
+/* Secondary actions (cancel, deny) are neutral; only the main action is filled */
+.swal2-popup .swal2-styled.swal2-cancel,
+.swal2-popup .swal2-styled.swal2-deny {
+    border-color: var(--swal-border);
+    background: var(--chat-button-bg) !important;
+    color: var(--panel-text-color) !important;
 }
 
 .leave-popup .swal2-image {
@@ -1820,7 +1864,7 @@ video::-webkit-media-controls {
 .leave-popup .leave-actions .swal2-styled {
     width: 100%;
     min-height: 48px;
-    border-radius: 10px !important;
+    border-radius: 999px !important;
     font-weight: 600;
 }
 
@@ -1842,8 +1886,10 @@ video::-webkit-media-controls {
     color: var(--panel-text-color) !important;
 }
 
+/* Leaving matches the red leave button in the call bar */
 .leave-popup .leave-actions .swal2-deny {
-    background: var(--accent-color) !important;
+    border-color: transparent;
+    background: var(--danger-color) !important;
     color: #ffffff !important;
 }
 
@@ -1864,7 +1910,7 @@ body.swal2-toast-shown .swal2-container.swal2-backdrop-show {
 .swal2-timer-progress-bar-container {
     border-radius: 0 0 var(--border-radius) var(--border-radius);
     overflow: hidden;
-    background: #376df9;
+    background: var(--accent-color);
 }
 
 @media (max-width: 480px) {
@@ -1939,16 +1985,21 @@ body.swal2-toast-shown .swal2-container.swal2-backdrop-show {
     background-color: var(--toggle-active-bg);
 }
 
+.toggle:checked:before {
+    background: var(--toggle-active-thumb);
+    border-color: transparent;
+}
+
 .toggle:checked:after {
     content: 'ON';
     content: 'ON' / '';
     right: auto;
     left: 9px;
-    color: #ffffff;
+    color: var(--accent-contrast);
 }
 
 .toggle:focus-visible {
-    box-shadow: 0 0 0 3px rgba(55, 109, 249, 0.24);
+    box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 .toggle:checked:before {
@@ -2001,7 +2052,7 @@ body.swal2-toast-shown .swal2-container.swal2-backdrop-show {
 #google_translate_element select:focus {
     outline: none;
     border-color: var(--accent-color) !important;
-    box-shadow: 0 0 0 3px rgba(55, 109, 249, 0.2) !important;
+    box-shadow: 0 0 0 3px var(--accent-glow) !important;
 }
 
 /*--------------------------------------------------------------
@@ -2162,7 +2213,7 @@ hr {
     border: none;
     border-radius: 999px;
     background: var(--accent-color);
-    color: #fff;
+    color: var(--accent-contrast);
     font-family: var(--font-sans);
     font-size: 0.95rem;
     font-weight: 600;

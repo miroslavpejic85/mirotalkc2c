@@ -45,20 +45,29 @@
         <script defer src="../js/config.js"></script>
         <script defer src="../js/appSwitcher.js"></script>
         <script defer src="../js/home.js"></script>
-        <!-- SNOW_START -->
-        <link rel="stylesheet" href="../css/snow.css" />
-        <script defer src="../js/snow.js"></script>
-        <!-- SNOW_END -->
+        <!-- SANTA_HAT_START -->
+        <script defer src="../js/santa-hat.js"></script>
+        <!-- SANTA_HAT_END -->
     </head>
     <body>
-        <!-- SNOW_START -->
-        <div id="snow-container" aria-hidden="true"></div>
-        <!-- SNOW_END -->
         <div class="page-shell">
             <main class="home-main">
                 <section class="product-intro" aria-labelledby="home-title">
                     <a id="homeBrand" class="brand" href="/" aria-label="MiroTalk C2C home">
-                        <img src="../images/logo.svg" alt="" />
+                        <span class="brand-logo">
+                            <img src="../images/logo.svg" alt="" />
+                            <!-- SANTA_HAT_START -->
+                            <svg id="santaHat" class="santa-hat" viewBox="0 0 64 56" aria-hidden="true" hidden>
+                                <path
+                                    fill="#d62f2f"
+                                    d="M9 42C12 25 25 9 44 8c9-.5 14 5 12 15-4-5-9-6-13-2-3 3-3 10 0 21z"
+                                />
+                                <path fill="#a81f24" d="M43 21c-3 3-3 10 0 21h-9c-1-9 1-17 9-21z" />
+                                <rect x="4" y="39" width="46" height="13" rx="6.5" fill="#f5f5f5" />
+                                <circle cx="56" cy="24" r="7" fill="#f5f5f5" />
+                            </svg>
+                            <!-- SANTA_HAT_END -->
+                        </span>
                         <span id="appName">MiroTalk <strong>C2C</strong></span>
                     </a>
 

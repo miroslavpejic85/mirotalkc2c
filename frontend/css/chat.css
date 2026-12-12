@@ -51,8 +51,8 @@
     width: 30px;
     height: 30px;
     place-items: center;
-    border-radius: 7px;
-    color: var(--accent-color);
+    border-radius: 50%;
+    color: var(--chat-header-text);
     background: var(--chat-header-button-bg);
     font-size: 0.85rem;
 }
@@ -68,7 +68,7 @@
     color: var(--chat-header-text);
     font-size: 0.82rem;
     cursor: pointer;
-    border-radius: 7px;
+    border-radius: 50%;
     width: 32px;
     height: 32px;
     display: flex;
@@ -86,7 +86,7 @@
 .chat .header button:hover {
     background: var(--accent-color);
     border-color: var(--accent-color);
-    color: #ffffff;
+    color: var(--accent-contrast);
     transform: none;
     box-shadow: none;
 }
@@ -113,7 +113,7 @@
     height: auto;
     max-height: none;
     scrollbar-width: thin;
-    scrollbar-color: var(--accent-color) var(--chat-scroll-track);
+    scrollbar-color: var(--chat-sender-color) var(--chat-scroll-track);
     transition: background 0.3s;
     display: flex;
     flex-direction: column;
@@ -124,7 +124,7 @@
     width: 8px;
 }
 .chat .body::-webkit-scrollbar-thumb {
-    background: var(--accent-color);
+    background: var(--chat-sender-color);
     border-radius: 8px;
 }
 .chat .body::-webkit-scrollbar-track {
@@ -171,9 +171,9 @@
 }
 
 .chat .body .msg .text {
-    padding: 9px 12px;
+    padding: 9px 13px;
     border: 1px solid var(--chat-border);
-    border-radius: 9px;
+    border-radius: 16px;
     background: var(--chat-message-bg);
     color: var(--chat-message-text);
     font-size: 0.9rem;
@@ -188,14 +188,14 @@
 
 .chat .body .msg.sent .text {
     background: var(--chat-sent-bg);
-    color: #ffffff;
+    color: var(--chat-sent-text);
     border-color: transparent;
-    border-radius: 9px 9px 3px 9px;
+    border-radius: 16px 16px 4px 16px;
 }
 .chat .body .msg.received .text {
     background: var(--chat-received-bg);
     color: var(--chat-message-text);
-    border-radius: 9px 9px 9px 3px;
+    border-radius: 16px 16px 16px 4px;
 }
 .chat .body .msg.received .text:hover {
     background: var(--chat-message-hover);
@@ -237,7 +237,7 @@
     min-height: 44px;
     max-height: 96px;
     border: 1px solid var(--chat-border);
-    border-radius: 7px;
+    border-radius: 22px;
     background: var(--chat-input-bg);
     color: var(--panel-text-color);
     resize: none;
@@ -270,14 +270,14 @@
 .chat .footer .footer-buttons textarea:focus {
     border-color: var(--accent-color);
     outline: none;
-    box-shadow: 0 0 0 3px rgba(55, 109, 249, 0.15);
+    box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 .chat .footer .footer-buttons button {
     width: 34px;
     height: 34px;
     border: 1px solid var(--chat-border);
-    border-radius: 7px;
+    border-radius: 50%;
     background: var(--chat-button-bg);
     color: var(--chat-button-color);
     display: flex;
@@ -298,7 +298,7 @@
 
 .chat .footer .footer-buttons button:hover {
     background: var(--accent-color);
-    color: #ffffff;
+    color: var(--accent-contrast);
     transform: none;
     box-shadow: none;
 }
@@ -307,7 +307,7 @@
     width: 42px;
     height: 42px;
     border-color: transparent;
-    color: #ffffff;
+    color: var(--accent-contrast);
     background: var(--accent-color);
 }
 
@@ -317,7 +317,7 @@
 
 .chat .header button:focus-visible,
 .chat .footer button:focus-visible {
-    outline: 3px solid rgba(55, 109, 249, 0.25);
+    outline: 3px solid var(--accent-glow);
     outline-offset: 2px;
 }
 
@@ -342,7 +342,7 @@
 
 .chatEmojiPicker {
     --rgb-background: 30, 32, 36;
-    --rgb-accent: 0, 123, 255;
+    --rgb-accent: 255, 255, 255;
     --rgb-border: 255, 255, 255, 0.1;
     --rgb-color: 255, 255, 255;
     --border-radius: 8px;
@@ -350,7 +350,7 @@
 
 :root[data-theme='light'] .chatEmojiPicker {
     --rgb-background: 255, 255, 255;
-    --rgb-accent: 49, 92, 245;
+    --rgb-accent: 32, 33, 35;
     --rgb-border: 32, 33, 35, 0.12;
     --rgb-color: 32, 33, 35;
 }
@@ -387,8 +387,8 @@
     margin-bottom: 0.4rem;
     place-items: center;
     border: 1px solid var(--chat-border);
-    border-radius: 10px;
-    color: var(--accent-color);
+    border-radius: 50%;
+    color: var(--chat-empty-title);
     background: var(--chat-header-button-bg);
     font-size: 1.1rem;
 }

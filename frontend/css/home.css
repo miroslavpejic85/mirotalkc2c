@@ -13,16 +13,18 @@
     --panel-border: rgba(23, 24, 27, 0.14);
     --panel-shadow: rgba(23, 24, 27, 0.12);
     --placeholder: #98999f;
-    --accent: #315cf5;
-    --accent-dark: #2448cc;
-    /* Filled buttons with white text (kept AA-contrast in both themes) */
-    --accent-solid: #315cf5;
-    --accent-solid-hover: #2448cc;
+    --accent: #17181b;
+    --accent-dark: #000000;
+    --accent-rgb: 23, 24, 27;
+    --accent-contrast: #ffffff;
+    /* Filled buttons (monochrome, AA-contrast in both themes) */
+    --accent-solid: #17181b;
+    --accent-solid-hover: #000000;
     --success: #16865c;
     --danger: #d94343;
-    --toggle-off-bg: #64666d;
+    --toggle-off-bg: #85878d;
     --hero-bg: #f4f1eb;
-    --hero-shape: #e7e9ef;
+    --hero-shape: #e9e7e2;
     --hero-ink: #17181b;
     --hero-soft: #64666d;
     --radius: 8px;
@@ -41,15 +43,17 @@
     --panel-border: rgba(255, 255, 255, 0.13);
     --panel-shadow: rgba(0, 0, 0, 0.32);
     --placeholder: #85878d;
-    --accent: #7391ff;
-    --accent-dark: #5d7cf1;
-    --accent-solid: #4566f0;
-    --accent-solid-hover: #3a59dd;
+    --accent: #ffffff;
+    --accent-dark: #e6e6e6;
+    --accent-rgb: 255, 255, 255;
+    --accent-contrast: #121316;
+    --accent-solid: #ffffff;
+    --accent-solid-hover: #e6e6e6;
     --success: #4bc795;
     --danger: #ff7272;
     --toggle-off-bg: #55585e;
     --hero-bg: #0f1012;
-    --hero-shape: #151b25;
+    --hero-shape: #17181a;
     --hero-ink: #f8f7f4;
     --hero-soft: #adaeb3;
 }
@@ -146,6 +150,22 @@ a {
     width: 34px;
     height: 34px;
 }
+.brand-logo {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+/* Seasonal hat, tilted over the top-left of the logo */
+.santa-hat {
+    position: absolute;
+    top: -15px;
+    left: -9px;
+    width: 32px;
+    height: 28px;
+    transform: rotate(-16deg);
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+    pointer-events: none;
+}
 .brand strong {
     color: var(--accent);
     font-weight: 800;
@@ -179,7 +199,7 @@ a {
     height: 8px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 0 5px rgba(49, 92, 245, 0.16);
+    box-shadow: 0 0 0 5px rgba(var(--accent-rgb), 0.16);
 }
 .intro-copy h1 {
     max-width: 570px;
@@ -279,7 +299,7 @@ a {
     padding: 0;
     place-items: center;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 50%;
     color: var(--ink-soft);
     background: var(--field-bg);
     cursor: pointer;
@@ -308,7 +328,7 @@ a {
     --landing-trigger-size: 38px;
     --landing-trigger-bg: var(--field-bg);
     --landing-trigger-border: var(--line);
-    --landing-trigger-radius: var(--radius);
+    --landing-trigger-radius: 50%;
 }
 .panel-content {
     width: 100%;
@@ -351,7 +371,7 @@ a {
 }
 .input-group label i {
     width: 18px;
-    color: var(--accent);
+    color: var(--ink-soft);
     text-align: center;
 }
 .input-container {
@@ -369,7 +389,7 @@ a {
 .input-container:focus-within {
     border-color: var(--accent);
     background: var(--surface);
-    box-shadow: 0 0 0 3px rgba(49, 92, 245, 0.12);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.12);
 }
 .input-group input {
     width: 100%;
@@ -393,14 +413,14 @@ a {
     padding: 0;
     place-items: center;
     border: 0;
-    border-radius: 6px;
+    border-radius: 50%;
     color: var(--ink-soft);
     background: transparent;
     cursor: pointer;
 }
 .input-btn:hover {
     color: var(--accent);
-    background: rgba(49, 92, 245, 0.09);
+    background: rgba(var(--accent-rgb), 0.09);
 }
 .input-group input.shuffle-active {
     color: var(--accent);
@@ -437,13 +457,6 @@ a {
         background 0.2s ease,
         transform 0.2s ease;
 }
-.media-toggle-btn:not(.off) {
-    border-color: rgba(22, 163, 74, 0.38);
-}
-.media-toggle-btn:not(.off) .media-icon {
-    color: var(--success);
-    background: rgba(22, 163, 74, 0.1);
-}
 .media-toggle-btn:disabled {
     cursor: not-allowed;
     opacity: 0.6;
@@ -452,13 +465,8 @@ a {
     transform: none;
 }
 .media-toggle-btn:hover {
+    border-color: var(--accent);
     transform: translateY(-1px);
-}
-.media-toggle-btn:not(.off):hover {
-    border-color: var(--success);
-}
-.media-toggle-btn.off:hover {
-    border-color: var(--danger);
 }
 .media-icon,
 .action-icon {
@@ -466,10 +474,13 @@ a {
     width: 46px;
     height: 46px;
     place-items: center;
-    border-radius: 8px;
-    color: var(--accent);
-    background: rgba(49, 92, 245, 0.1);
+    border-radius: 50%;
+    color: var(--ink);
+    background: rgba(var(--accent-rgb), 0.08);
     font-size: 1.1rem;
+    transition:
+        color 0.2s ease,
+        background 0.2s ease;
 }
 .toggle-state {
     position: relative;
@@ -481,13 +492,12 @@ a {
     align-items: center;
     overflow: hidden;
     border-radius: 999px;
-    color: #ffffff;
-    background: var(--success);
+    color: var(--accent-contrast);
+    background: var(--accent);
     font-size: 0.65rem;
     font-weight: 800;
     line-height: 1;
     text-transform: uppercase;
-    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
     transition:
         background 0.2s ease,
         box-shadow 0.2s ease;
@@ -499,26 +509,25 @@ a {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--accent-contrast);
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
     content: '';
     transition: transform 0.2s ease;
 }
-.media-toggle-btn.off {
-    border-color: rgba(217, 67, 67, 0.28);
-    background: rgba(217, 67, 67, 0.04);
-}
+/* Off: inverted icon, same as the in-room call controls */
 .media-toggle-btn.off .media-icon {
-    color: var(--danger);
-    background: rgba(217, 67, 67, 0.1);
+    color: var(--accent-contrast);
+    background: var(--accent);
 }
 .media-toggle-btn.off .toggle-state {
     padding: 0 8px 0 32px;
     justify-content: flex-end;
+    color: #ffffff;
     background: var(--toggle-off-bg);
     box-shadow: none;
 }
 .media-toggle-btn.off .toggle-state::after {
+    background: #ffffff;
     transform: translateX(-34px);
 }
 .join-action {
@@ -561,10 +570,10 @@ a {
     justify-content: center;
     gap: 11px;
     border: 0;
-    border-radius: var(--radius);
-    color: #ffffff;
+    border-radius: 999px;
+    color: var(--accent-contrast);
     background: var(--accent-solid);
-    box-shadow: 0 8px 18px rgba(49, 92, 245, 0.2);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
     cursor: pointer;
     font-size: 0.78rem;
     font-weight: 700;
@@ -575,7 +584,7 @@ a {
 }
 .join-button:hover {
     background: var(--accent-solid-hover);
-    box-shadow: 0 10px 22px rgba(49, 92, 245, 0.28);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
     transform: translateY(-1px);
 }
 .form-note {
@@ -605,7 +614,7 @@ a {
 .join-button:focus-visible,
 .topbar-btn:focus-visible,
 a:focus-visible {
-    outline: 3px solid rgba(49, 92, 245, 0.28);
+    outline: 3px solid rgba(var(--accent-rgb), 0.35);
     outline-offset: 2px;
 }
 
