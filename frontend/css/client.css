@@ -449,8 +449,7 @@ body {
     border-radius: 50%;
     color: var(--btn-color);
     background: var(--call-control-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    /* No backdrop-filter here: the dock already blurs, and nested backdrop-filters render dark on iOS Safari */
     box-shadow:
         0 3px 10px rgba(0, 0, 0, 0.22),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
