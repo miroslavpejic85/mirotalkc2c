@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.21
+ * @version 1.5.22
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -3436,7 +3436,7 @@ function cleanChat() {
     Swal.fire({
         position: 'top',
         title: 'Chat',
-        text: 'Clean up chat messages?',
+        text: 'Clear chat messages?',
         showDenyButton: true,
         confirmButtonText: `Yes`,
         denyButtonText: `No`,
