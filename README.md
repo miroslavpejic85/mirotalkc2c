@@ -42,7 +42,7 @@ href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
 
 <p align="center">
     <a href="https://c2c.mirotalk.com">
-        <img src="frontend/images/ui.png" alt="MiroTalk C2C - Cam-2-Cam Video Calls">
+        <img src="frontend/images/mirotalkc2c-github.gif" alt="MiroTalk C2C - Cam-2-Cam Video Calls">
     </a>
 </p>
 
