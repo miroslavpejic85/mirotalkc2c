@@ -44,10 +44,10 @@ body {
 .privacy-header h1 {
     margin: 0 0 10px;
     color: var(--ink);
-    font-family: 'Manrope', sans-serif;
     font-size: 2rem;
+    font-weight: 700;
     line-height: 1.2;
-    letter-spacing: 0;
+    letter-spacing: -0.025em;
 }
 
 .privacy-header p {

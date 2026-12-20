@@ -4,10 +4,7 @@
         <title>MiroTalk C2C - Open Source 1-to-1 WebRTC Video Calling</title>
         <meta charset="UTF-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-        <meta
-            name="viewport"
-            content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
-        />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <!-- The app has its own dark/light theme: stop Dark Reader from re-coloring it -->
         <meta name="darkreader-lock" />
         <meta
@@ -37,6 +34,7 @@
         <meta name="mobile-web-app-capable" content="yes" />
         <script defer src="../js/pwa.js"></script>
         <!-- PWA_END -->
+        <link rel="preload" href="../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
         <link rel="stylesheet" href="../css/home.css" />
         <link rel="stylesheet" href="../css/common.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
@@ -124,14 +122,13 @@
 
                     <div class="panel-content">
                         <div class="form-header">
-                            <p class="step-label">Private meeting</p>
                             <h2 id="join-title">Set up your call</h2>
                             <p>Choose a room and how you want to join.</p>
                         </div>
 
                         <form id="joinForm" autocomplete="off" class="join-form">
                             <div class="input-group">
-                                <label for="userNameInput"><i class="fas fa-user"></i> Your name</label>
+                                <label for="userNameInput">Your name</label>
                                 <div class="input-container">
                                     <input
                                         id="userNameInput"
@@ -155,7 +152,7 @@
                             </div>
 
                             <div class="input-group">
-                                <label for="roomIdInput"><i class="fas fa-hashtag"></i> Room ID</label>
+                                <label for="roomIdInput">Room ID</label>
                                 <div class="input-container">
                                     <input
                                         id="roomIdInput"
@@ -190,7 +187,7 @@
                                         aria-pressed="true"
                                     >
                                         <span class="media-icon"><i class="fas fa-microphone"></i></span>
-                                        <span>Microphone</span>
+                                        <span class="media-name">Microphone</span>
                                         <span class="toggle-state">On</span>
                                     </button>
                                     <button
@@ -202,30 +199,18 @@
                                         aria-pressed="true"
                                     >
                                         <span class="media-icon"><i class="fas fa-video"></i></span>
-                                        <span>Camera</span>
+                                        <span class="media-name">Camera</span>
                                         <span class="toggle-state">On</span>
                                     </button>
                                 </div>
                             </fieldset>
 
-                            <div class="join-action">
-                                <div class="join-action-copy">
-                                    <span class="action-icon"><i class="fas fa-video"></i></span>
-                                    <span>
-                                        <strong>Ready to meet</strong>
-                                        <small>Camera and audio can change anytime</small>
-                                    </span>
-                                </div>
-                                <button type="submit" id="joinBtn" class="join-button">
-                                    <span>Enter room</span>
-                                    <i class="fas fa-arrow-right"></i>
-                                </button>
-                            </div>
+                            <button type="submit" id="joinBtn" class="join-button">
+                                <span>Enter room</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
                         </form>
 
-                        <p class="form-note">
-                            <i class="fas fa-lock"></i> Your call is encrypted between participants.
-                        </p>
                         <p class="mobile-legal"><a href="/privacy" class="privacy-link">Privacy policy</a></p>
                     </div>
                 </section>
