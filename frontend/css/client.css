@@ -641,14 +641,17 @@ body.waiting-bar-reserved #waitingOverlayBottom {
 --------------------------------------------------------------*/
 
 .share-card {
+    --share-card-bottom: calc(var(--call-control-size) + 30px + max(20px, env(safe-area-inset-bottom)));
     position: absolute;
     left: 16px;
     /* Above the waiting buttons dock: its padding + control size + dock padding/border + gap */
-    bottom: calc(var(--call-control-size) + 30px + max(20px, env(safe-area-inset-bottom)));
+    bottom: var(--share-card-bottom);
     z-index: 2;
     display: flex;
     box-sizing: border-box;
     width: min(360px, calc(100vw - 32px));
+    max-height: calc(100dvh - var(--share-card-bottom) - 16px);
+    overflow-y: auto;
     flex-direction: column;
     gap: 14px;
     padding: 18px 20px 20px;
@@ -787,19 +790,12 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     font-size: 0.8rem;
 }
 
-/* Scanning your own screen makes no sense on a phone or tablet */
-@media (hover: none) and (pointer: coarse) {
-    .share-card-qr-toggle,
-    .share-card-qr {
-        display: none !important;
-    }
-}
-
 @media (max-width: 600px) {
     .share-card {
+        --share-card-bottom: calc(var(--call-control-size) + 26px + max(16px, env(safe-area-inset-bottom)));
         left: 12px;
         right: 12px;
-        bottom: calc(var(--call-control-size) + 26px + max(16px, env(safe-area-inset-bottom)));
+        bottom: var(--share-card-bottom);
         width: auto;
     }
 }
