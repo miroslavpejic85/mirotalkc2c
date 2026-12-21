@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.40
+ * @version 1.5.41
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -3358,7 +3358,7 @@ function handleVideoZoom(videoMedia, videoWrap, videoAvatarImage) {
                 const zoomDirection = e.deltaY > 0 ? 'zoom-out' : 'zoom-in';
                 zoomDirection === 'zoom-in' ? (zoom *= 1.2) : (zoom /= 1.2);
                 zoom = Math.max(min_zoom, Math.min(max_zoom, zoom));
-                videoMedia.style.transform = `scale(${zoom})`;
+                videoMedia.style.scale = zoom;
                 videoMedia.style.cursor = zoom === 1 ? 'pointer' : zoomDirection;
             });
         } else {
@@ -3373,8 +3373,13 @@ function handleVideoZoom(videoMedia, videoWrap, videoAvatarImage) {
                 const scaleFactor = zoomDirection === 'zoom-out' ? zoom_out_factor : zoom_in_factor;
                 zoom *= scaleFactor;
                 zoom = Math.max(min_zoom, Math.min(max_zoom, zoom));
-                videoMedia.style.transformOrigin = `${cursorX}px ${cursorY}px`;
-                videoMedia.style.transform = `scale(${zoom})`;
+                // Zoom via `scale` + `translate` around the center origin (same as origin at the cursor),
+                // so the .mirror rotateY(180deg) still flips around the center and isn't overridden
+                const offsetX = (cursorX - videoMedia.offsetWidth / 2) * (1 - zoom);
+                const offsetY = (cursorY - videoMedia.offsetHeight / 2) * (1 - zoom);
+                videoMedia.style.transformOrigin = 'center';
+                videoMedia.style.translate = `${offsetX}px ${offsetY}px`;
+                videoMedia.style.scale = zoom;
                 videoMedia.style.cursor = zoom === 1 ? 'pointer' : zoomDirection;
             });
             videoWrap.addEventListener('mouseleave', () => {
@@ -3394,6 +3399,8 @@ function resetVideoZoom() {
     const videoElements = document.querySelectorAll('video');
     videoElements.forEach((video) => {
         video.style.transform = '';
+        video.style.scale = '';
+        video.style.translate = '';
         video.style.transformOrigin = 'center';
     });
 }
