@@ -84,6 +84,43 @@
                         </div>
                     </div>
 
+                    <div id="mediaPreview" class="media-preview" aria-label="Camera and microphone preview" hidden>
+                        <div class="preview-stage">
+                            <video id="previewVideo" autoplay muted playsinline></video>
+                            <div id="previewCameraOff" class="preview-camera-off">
+                                <i class="fas fa-video-slash"></i>
+                                <span>Camera is off</span>
+                            </div>
+                            <button
+                                type="button"
+                                id="previewCloseBtn"
+                                class="preview-close"
+                                title="Stop preview"
+                                aria-label="Stop preview"
+                            >
+                                <i class="fas fa-xmark"></i>
+                            </button>
+                            <div id="previewMic" class="preview-mic">
+                                <i class="fas fa-microphone"></i>
+                                <span class="preview-meter" aria-hidden="true">
+                                    <span id="previewMeterLevel"></span>
+                                </span>
+                                <span class="preview-mic-label">Mic off</span>
+                            </div>
+                        </div>
+                        <div id="previewDevices" class="preview-devices" hidden>
+                            <label id="previewCameraField" class="preview-device" hidden>
+                                <span><i class="fas fa-video" aria-hidden="true"></i> Camera</span>
+                                <select id="previewCameraSelect"></select>
+                            </label>
+                            <label id="previewMicField" class="preview-device" hidden>
+                                <span><i class="fas fa-microphone" aria-hidden="true"></i> Microphone</span>
+                                <select id="previewMicSelect"></select>
+                            </label>
+                        </div>
+                        <p class="preview-caption"><i class="fas fa-eye-slash"></i> Only you can see this preview.</p>
+                    </div>
+
                     <div class="intro-footer">
                         <span id="copyrightLabel" class="copyright-label">&copy; 2026 MiroTalk C2C</span>
                         <span id="appVersion" class="app-version">{{APP_VERSION}}</span>
@@ -153,7 +190,7 @@
 
                             <div class="input-group">
                                 <label for="roomIdInput">Room ID</label>
-                                <div class="input-container">
+                                <div class="input-container has-actions">
                                     <input
                                         id="roomIdInput"
                                         type="text"
@@ -163,20 +200,42 @@
                                         spellcheck="false"
                                         required
                                     />
-                                    <button
-                                        type="button"
-                                        id="randomRoomBtn"
-                                        class="input-btn"
-                                        title="Generate a random room"
-                                        aria-label="Generate a random room"
-                                    >
-                                        <i class="fas fa-rotate"></i>
-                                    </button>
+                                    <div class="input-actions">
+                                        <button
+                                            type="button"
+                                            id="copyRoomBtn"
+                                            class="input-btn"
+                                            title="Copy invite link"
+                                            aria-label="Copy invite link"
+                                        >
+                                            <i class="fas fa-link"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            id="randomRoomBtn"
+                                            class="input-btn"
+                                            title="Generate a random room"
+                                            aria-label="Generate a random room"
+                                        >
+                                            <i class="fas fa-rotate"></i>
+                                        </button>
+                                    </div>
+                                    <span id="copyToast" class="copy-toast" role="status"></span>
                                 </div>
                             </div>
 
                             <fieldset class="media-settings">
                                 <legend>Join with</legend>
+                                <button
+                                    type="button"
+                                    id="previewBtn"
+                                    class="preview-btn"
+                                    aria-controls="mediaPreview"
+                                    aria-expanded="false"
+                                    hidden
+                                >
+                                    <i class="fas fa-eye" aria-hidden="true"></i> <span>Check camera &amp; mic</span>
+                                </button>
                                 <div class="media-toggles">
                                     <button
                                         type="button"
@@ -184,6 +243,7 @@
                                         class="media-toggle-btn"
                                         title="Toggle microphone"
                                         aria-label="Toggle microphone"
+                                        aria-describedby="mediaHint"
                                         aria-pressed="true"
                                     >
                                         <span class="media-icon"><i class="fas fa-microphone"></i></span>
@@ -196,6 +256,7 @@
                                         class="media-toggle-btn"
                                         title="Toggle camera"
                                         aria-label="Toggle camera"
+                                        aria-describedby="mediaHint"
                                         aria-pressed="true"
                                     >
                                         <span class="media-icon"><i class="fas fa-video"></i></span>
@@ -203,6 +264,10 @@
                                         <span class="toggle-state">On</span>
                                     </button>
                                 </div>
+                                <p id="mediaHint" class="media-hint" role="status">
+                                    <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+                                    <span id="mediaHintText"></span>
+                                </p>
                             </fieldset>
 
                             <button type="submit" id="joinBtn" class="join-button">

@@ -48,6 +48,9 @@
     --hero-shape: #e9e7e2;
     --hero-ink: #17181b;
     --hero-soft: #64666d;
+    --warn-ink: #9a5b00;
+    --warn-bg: #fdf4e4;
+    --warn-line: #efd3a3;
     --radius: 10px;
 }
 
@@ -76,6 +79,9 @@
     --hero-shape: #17181a;
     --hero-ink: #f8f7f4;
     --hero-soft: #adaeb3;
+    --warn-ink: #f2b15a;
+    --warn-bg: rgba(242, 177, 90, 0.1);
+    --warn-line: rgba(242, 177, 90, 0.32);
 }
 
 * {
@@ -281,6 +287,176 @@ a {
     color: var(--accent);
 }
 
+/* Pre-join preview: takes the place of the hero copy while open */
+.product-intro.previewing .intro-copy {
+    display: none;
+}
+.media-preview {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 640px;
+    margin: auto 0;
+    padding: 32px 0;
+}
+.preview-stage {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+    background: #0b0c0e;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+}
+.preview-stage video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+.preview-camera-off {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    color: #c9cacf;
+    font-size: 0.92rem;
+}
+.preview-camera-off i {
+    display: grid;
+    width: 56px;
+    height: 56px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 1.2rem;
+}
+.preview-close,
+.preview-mic {
+    position: absolute;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+}
+.preview-close {
+    top: 12px;
+    right: 12px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+.preview-close:hover {
+    background: rgba(0, 0, 0, 0.75);
+}
+.preview-close:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, 0.7);
+    outline-offset: 2px;
+}
+.preview-mic {
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    padding: 8px 12px;
+    align-items: center;
+    gap: 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.preview-meter {
+    width: 88px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+}
+.preview-meter span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: #4bc795;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+.preview-mic-label,
+.preview-mic.off .preview-meter {
+    display: none;
+}
+.preview-mic.off .preview-mic-label {
+    display: inline;
+}
+.preview-devices {
+    display: grid;
+    margin-top: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.preview-devices.single {
+    grid-template-columns: minmax(0, 1fr);
+}
+.preview-device {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--hero-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.preview-device i {
+    width: 16px;
+    color: var(--accent);
+}
+.preview-device select {
+    width: 100%;
+    height: 40px;
+    padding: 0 34px 0 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    background: var(--surface)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%238a8b91' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5 6 6.5l5-5'/%3E%3C/svg%3E")
+        no-repeat right 12px center / 12px 8px;
+    appearance: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.preview-device select:hover {
+    border-color: var(--accent);
+}
+.preview-device select:disabled {
+    border-color: var(--line);
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+.preview-device select:focus-visible {
+    border-color: var(--accent);
+    outline: 3px solid rgba(var(--accent-rgb), 0.45);
+    outline-offset: 2px;
+}
+.preview-caption {
+    display: flex;
+    margin: 12px 0 0;
+    align-items: center;
+    gap: 8px;
+    color: var(--hero-soft);
+    font-size: 0.82rem;
+}
 .join-panel {
     display: flex;
     min-width: 0;
@@ -417,9 +593,19 @@ a {
 .input-group input::placeholder {
     color: var(--placeholder);
 }
-.input-btn {
+.input-container.has-actions input {
+    padding-right: 96px;
+}
+.input-container > .input-btn,
+.input-actions {
     position: absolute;
     right: 5px;
+}
+.input-actions {
+    display: flex;
+    gap: 2px;
+}
+.input-btn {
     display: inline-grid;
     width: 40px;
     height: 40px;
@@ -438,6 +624,31 @@ a {
     color: var(--accent);
     background: rgba(var(--accent-rgb), 0.1);
 }
+.input-btn.copied,
+.input-btn.copied:hover {
+    color: var(--success);
+}
+.copy-toast {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--surface);
+    background: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+.copy-toast.show {
+    opacity: 1;
+    transform: none;
+}
 .input-group input.shuffle-active {
     color: var(--accent);
 }
@@ -446,6 +657,61 @@ a {
     margin: 2px 0 24px;
     padding: 0;
     border: 0;
+}
+/* Floated: absolute positioning inside a fieldset is measured below the legend */
+.media-settings legend {
+    float: left;
+}
+.preview-btn {
+    display: inline-flex;
+    float: right;
+    margin-top: -3px;
+    padding: 3px 4px;
+    align-items: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--accent);
+    background: none;
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+.preview-btn:hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.media-toggles {
+    clear: both;
+}
+.media-hint {
+    display: flex;
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    align-items: flex-start;
+    gap: 9px;
+    border: 1px solid var(--warn-line);
+    border-radius: var(--radius);
+    color: var(--ink);
+    background: var(--warn-bg);
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+.media-hint i {
+    margin-top: 3px;
+    color: var(--warn-ink);
+}
+/* Kept in the accessibility tree (visually hidden) so screen readers announce it when it appears */
+.media-hint:not(.show) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 .media-toggles {
     display: grid;
@@ -479,7 +745,7 @@ a {
 }
 .media-toggle-btn:disabled {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: 0.75;
 }
 .media-toggle-btn:disabled:hover {
     border-color: var(--line);
@@ -532,6 +798,14 @@ a {
     background: transparent;
     box-shadow: inset 0 0 0 1.5px var(--ink-soft);
 }
+.media-toggle-btn.blocked .toggle-state {
+    color: var(--warn-ink);
+    font-weight: 600;
+}
+.media-toggle-btn.blocked .toggle-state::before {
+    background: var(--warn-ink);
+    box-shadow: none;
+}
 .join-button {
     display: flex;
     width: 100%;
@@ -582,6 +856,7 @@ a {
 .media-toggle-btn:focus-visible,
 .join-button:focus-visible,
 .topbar-btn:focus-visible,
+.preview-btn:focus-visible,
 a:focus-visible {
     outline: 3px solid rgba(var(--accent-rgb), 0.45);
     outline-offset: 2px;
@@ -633,6 +908,12 @@ a:focus-visible {
     .panel-content {
         padding-top: 26px;
     }
+    /* Moved into the form by placePreview(), right above "Join with" */
+    .media-preview {
+        max-width: none;
+        margin: 4px 0 22px;
+        padding: 0;
+    }
     .mobile-legal {
         display: block;
     }
@@ -666,7 +947,8 @@ a:focus-visible {
 }
 /* Very narrow phones: stack the media toggles so labels never truncate */
 @media (max-width: 360px) {
-    .media-toggles {
+    .media-toggles,
+    .preview-devices {
         grid-template-columns: minmax(0, 1fr);
     }
 }
