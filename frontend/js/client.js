@@ -32,8 +32,7 @@ const videoParam = getBoolParam('video');
 
 const loadingDivContainer = document.getElementById('loadingDivContainer');
 const waitingDivContainer = document.getElementById('waitingDivContainer');
-const copyRoomBtn = document.getElementById('copyRoomBtn');
-const shareRoomBtn = document.getElementById('shareRoomBtn');
+const inviteBtn = document.getElementById('inviteBtn');
 const initHideMeBtn = document.getElementById('initHideMeBtn');
 const initAudioBtn = document.getElementById('initAudioBtn');
 const initVideoBtn = document.getElementById('initVideoBtn');
@@ -305,8 +304,7 @@ let surveyURL = false;
 let redirectURL = false;
 
 const tooltips = [
-    { element: shareRoomBtn, text: 'Share room URL', position: 'top' },
-    { element: copyRoomBtn, text: 'Copy and share room URL', position: 'top' },
+    { element: inviteBtn, text: 'Invite people', position: 'top' },
     { element: initHideMeBtn, text: 'Hide myself', position: 'top' },
     { element: initVideoBtn, text: 'Toggle video', position: 'top' },
     { element: initAudioBtn, text: 'Toggle audio', position: 'top' },
@@ -1533,17 +1531,10 @@ function handleEvents() {
     initLeaveBtn.onclick = () => {
         endCall();
     };
-    copyRoomBtn.onclick = () => {
-        copyRoom();
+    inviteBtn.onclick = () => {
+        toggleShareCard();
     };
     initShareCard();
-    if (navigator.share) {
-        shareRoomBtn.onclick = () => {
-            shareRoom();
-        };
-    } else {
-        elemDisplay(shareRoomBtn, false);
-    }
     initHideMeBtn.onclick = () => {
         toggleHideMe();
     };

@@ -434,13 +434,6 @@ async function copyRoomURL() {
     }
 }
 
-// Waiting bar copy button: copy the link and bring back the share card if it was closed
-async function copyRoom() {
-    await copyRoomURL();
-    const card = document.getElementById('shareCard');
-    if (card?.hidden) showShareCard();
-}
-
 // The system share sheet where available (mobile, Safari, Edge), otherwise copy the link
 async function shareRoom() {
     if (typeof navigator.share !== 'function') return copyRoomURL();
@@ -463,12 +456,21 @@ function showShareCard() {
     url.title = roomURL;
     setShareCardQrOpen(false);
     card.hidden = false;
+    document.getElementById('inviteBtn')?.setAttribute('aria-expanded', 'true');
     animateCSS(card, 'fadeInUp');
 }
 
 function hideShareCard() {
     const card = document.getElementById('shareCard');
     if (card) card.hidden = true;
+    document.getElementById('inviteBtn')?.setAttribute('aria-expanded', 'false');
+}
+
+// Waiting bar Invite button
+function toggleShareCard() {
+    const card = document.getElementById('shareCard');
+    if (!card) return;
+    card.hidden ? showShareCard() : hideShareCard();
 }
 
 function setShareCardQrOpen(open) {

@@ -516,21 +516,20 @@ body {
     transform: none;
 }
 
-/* Invite actions are the primary next step while waiting: outlined, so they don't read as an "off" toggle */
-#copyRoomBtn,
-#shareRoomBtn {
+/* Invite is the primary next step while waiting: outlined, so it doesn't read as an "off" toggle */
+#inviteBtn {
     border: 2px solid rgba(255, 255, 255, 0.85);
     color: #ffffff;
     background: rgba(255, 255, 255, 0.14);
 }
 
-#copyRoomBtn:hover,
-#shareRoomBtn:hover {
+#inviteBtn:hover,
+#inviteBtn[aria-expanded='true'] {
     border-color: #ffffff;
     background: rgba(255, 255, 255, 0.24);
 }
 
-/* Open state for panel toggles (chat, settings) */
+/* Open state for panel toggles (chat, settings, invite) */
 .action-btn[aria-expanded='true'] {
     border-color: rgba(255, 255, 255, 0.6);
     color: #ffffff;
