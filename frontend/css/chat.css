@@ -84,9 +84,9 @@
 }
 
 .chat .header button:hover {
-    background: var(--accent-color);
-    border-color: var(--accent-color);
-    color: var(--accent-contrast);
+    background: var(--neutral-strong);
+    border-color: var(--neutral-strong);
+    color: var(--neutral-strong-contrast);
     transform: none;
     box-shadow: none;
 }
@@ -297,8 +297,8 @@
 }
 
 .chat .footer .footer-buttons button:hover {
-    background: var(--accent-color);
-    color: var(--accent-contrast);
+    background: var(--neutral-strong);
+    color: var(--neutral-strong-contrast);
     transform: none;
     box-shadow: none;
 }
@@ -308,7 +308,7 @@
     height: 42px;
     border-color: transparent;
     color: var(--accent-contrast);
-    background: var(--accent-color);
+    background: var(--accent-solid);
 }
 
 .chat .footer #chatSendBtn:hover {

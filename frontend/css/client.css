@@ -1,4 +1,24 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+/* Inter variable (SIL OFL 1.1, see ../fonts/OFL.txt), self-hosted: no third-party font requests */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+        U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
+        U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 /*--------------------------------------------------------------
 # Root settings
@@ -6,10 +26,10 @@
 
 :root {
     color-scheme: dark;
-    --font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --font-display: 'Manrope', 'DM Sans', system-ui, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Inter', system-ui, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --focus-ring: 0 0 0 3px rgba(255, 255, 255, 0.55);
+    --focus-ring: 0 0 0 3px rgba(138, 166, 255, 0.6);
     --primary-color: #202123;
     --primary-color-rgb: 32, 33, 35;
     --secondary-color: #45494c;
@@ -37,9 +57,14 @@
     --btn-bg: #f5f5f5;
     --btn-color: #ffffff;
     --text-color: #f5f5f5;
-    --accent-color: #ffffff;
-    --accent-contrast: #121316;
-    --accent-glow: rgba(255, 255, 255, 0.18);
+    /* Brand blue, same as the landing page: --accent-color for outlines/borders/text (AA on the panels),
+       --accent-solid for filled actions with --accent-contrast text. --neutral-* keep secondary hovers monochrome. */
+    --accent-color: #8aa6ff;
+    --accent-solid: #3563f0;
+    --accent-contrast: #ffffff;
+    --accent-glow: rgba(138, 166, 255, 0.25);
+    --neutral-strong: #ffffff;
+    --neutral-strong-contrast: #121316;
     --danger-color: #ff4d4d;
     --success-color: #4caf50;
     --hover-color: #fdfdfd;
@@ -64,9 +89,9 @@
     --panel-control-hover: rgba(255, 255, 255, 0.08);
     --panel-section-bg: rgba(255, 255, 255, 0.035);
     --panel-shadow: -16px 0 40px rgba(0, 0, 0, 0.28);
-    --toggle-bg: #55585e;
-    --toggle-active-bg: #ffffff;
-    --toggle-active-thumb: #121316;
+    --toggle-bg: #6b6e75;
+    --toggle-active-bg: #3563f0;
+    --toggle-active-thumb: #ffffff;
     --toggle-thumb: #ffffff;
     --toggle-thumb-border: rgba(0, 0, 0, 0.12);
     --call-dock-bg: rgba(18, 19, 22, 0.78);
@@ -127,8 +152,8 @@
     --panel-control-hover: #e9ecf2;
     --panel-section-bg: #f7f8fa;
     --panel-shadow: -16px 0 40px rgba(32, 33, 35, 0.14);
-    --toggle-bg: #c9cdd5;
-    --toggle-active-bg: #202123;
+    --toggle-bg: #8a8f99;
+    --toggle-active-bg: #2b5ce6;
     --toggle-active-thumb: #ffffff;
     --toggle-thumb: #ffffff;
     --toggle-thumb-border: rgba(32, 33, 35, 0.16);
@@ -148,10 +173,13 @@
     --swal-backdrop: rgba(24, 28, 36, 0.28);
     --panel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23202123' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E");
     --box-shadow: 0 12px 30px rgba(32, 33, 35, 0.18);
-    --focus-ring: 0 0 0 3px rgba(32, 33, 35, 0.45);
-    --accent-color: #202123;
+    --focus-ring: 0 0 0 3px rgba(43, 92, 230, 0.45);
+    --accent-color: #2b5ce6;
+    --accent-solid: #2b5ce6;
     --accent-contrast: #ffffff;
-    --accent-glow: rgba(32, 33, 35, 0.14);
+    --accent-glow: rgba(43, 92, 230, 0.18);
+    --neutral-strong: #202123;
+    --neutral-strong-contrast: #ffffff;
 }
 
 * {
@@ -1533,7 +1561,7 @@ video::-webkit-media-controls {
     width: 15px;
     height: 15px;
     border-radius: 50%;
-    background: var(--accent-color);
+    background: var(--accent-solid);
     color: var(--accent-contrast);
     font-family: 'Font Awesome 6 Free';
     font-size: 0.5rem;
@@ -1833,7 +1861,7 @@ video::-webkit-media-controls {
 }
 
 .swal2-popup .swal2-styled.swal2-confirm {
-    background: var(--accent-color) !important;
+    background: var(--accent-solid) !important;
     color: var(--accent-contrast) !important;
 }
 
@@ -1909,7 +1937,7 @@ body.swal2-toast-shown .swal2-container.swal2-backdrop-show {
 .swal2-timer-progress-bar-container {
     border-radius: 0 0 var(--border-radius) var(--border-radius);
     overflow: hidden;
-    background: var(--accent-color);
+    background: var(--accent-solid);
 }
 
 @media (max-width: 480px) {
@@ -1932,29 +1960,30 @@ body.swal2-toast-shown .swal2-container.swal2-backdrop-show {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    width: 64px;
-    height: 30px;
+    width: 44px;
+    height: 26px;
     display: inline-block;
-    flex: 0 0 64px;
+    flex: 0 0 44px;
     position: relative;
-    border-radius: 15px;
+    border-radius: 13px;
     overflow: hidden;
     outline: none;
     border: 1px solid transparent;
     cursor: pointer;
     background-color: var(--toggle-bg);
     transition:
-        background-color ease 0.3s,
+        background-color ease 0.2s,
         box-shadow ease 0.2s;
 }
 
+/* Knob only: the On state reads from position and the brand color, no tiny ON/OFF text */
 .toggle:before {
     content: '';
     display: block;
     position: absolute;
     z-index: 2;
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     box-sizing: border-box;
     background: var(--toggle-thumb);
     border: 1px solid var(--toggle-thumb-border);
@@ -1966,20 +1995,6 @@ body.swal2-toast-shown .swal2-container.swal2-backdrop-show {
     transition: transform 0.2s ease;
 }
 
-.toggle:after {
-    content: 'OFF';
-    /* Decorative text: hide from assistive tech (checkbox state is already announced) */
-    content: 'OFF' / '';
-    position: absolute;
-    top: 50%;
-    right: 7px;
-    color: var(--panel-text-color);
-    font-size: 0.65rem;
-    font-weight: 700;
-    line-height: 1;
-    transform: translateY(-50%);
-}
-
 .toggle:checked {
     background-color: var(--toggle-active-bg);
 }
@@ -1987,22 +2002,11 @@ body.swal2-toast-shown .swal2-container.swal2-backdrop-show {
 .toggle:checked:before {
     background: var(--toggle-active-thumb);
     border-color: transparent;
-}
-
-.toggle:checked:after {
-    content: 'ON';
-    content: 'ON' / '';
-    right: auto;
-    left: 9px;
-    color: var(--accent-contrast);
+    transform: translate(18px, -50%);
 }
 
 .toggle:focus-visible {
-    box-shadow: 0 0 0 3px var(--accent-glow);
-}
-
-.toggle:checked:before {
-    transform: translate(34px, -50%);
+    box-shadow: var(--focus-ring);
 }
 
 /*--------------------------------------------------------------
@@ -2211,7 +2215,7 @@ hr {
     padding: 12px 20px;
     border: none;
     border-radius: 999px;
-    background: var(--accent-color);
+    background: var(--accent-solid);
     color: var(--accent-contrast);
     font-family: var(--font-sans);
     font-size: 0.95rem;
