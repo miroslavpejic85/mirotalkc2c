@@ -413,37 +413,105 @@ function goOutFullscreen() {
     else if (document.msExitFullscreen) document.msExitFullscreen();
 }
 
-function copyRoom() {
-    const tmpInput = document.createElement('input');
-    document.body.appendChild(tmpInput);
-    tmpInput.style.display = 'none';
-    tmpInput.value = roomURL;
-    tmpInput.select();
-    tmpInput.setSelectionRange(0, 99999);
-    navigator.clipboard.writeText(tmpInput.value).then(() => {
+// Resolves true when the room link was copied to the clipboard
+async function copyRoomURL() {
+    try {
+        await navigator.clipboard.writeText(roomURL);
         console.log('Copied to clipboard Join Link ', roomURL);
-        document.body.removeChild(tmpInput);
         popupMessage(
-            'html',
-            'Room sharing',
-            `<div id="qrRoomContainer">
-                <canvas id="qrRoom"></canvas>
-            </div>
-            <br/>
-            <p class="qr-room-heading">Join from your mobile device</p>
-            <p class="qr-room-description">No app needed. Scan the QR code with your mobile camera or share the room link below.</p>
-            <p class="qr-room-url">${escapeHtml(roomURL)}</p>`
+            'toast',
+            'Meeting link copied',
+            'Share it with others you want in the meeting',
+            'top',
+            3000,
+            'success'
         );
-        makeRoomQR();
-    });
+        return true;
+    } catch (err) {
+        console.warn('Clipboard unavailable', err);
+        window.prompt('Copy the meeting link', roomURL);
+        return false;
+    }
 }
 
+// Waiting bar copy button: copy the link and bring back the share card if it was closed
+async function copyRoom() {
+    await copyRoomURL();
+    const card = document.getElementById('shareCard');
+    if (card?.hidden) showShareCard();
+}
+
+// The system share sheet where available (mobile, Safari, Edge), otherwise copy the link
 async function shareRoom() {
+    if (typeof navigator.share !== 'function') return copyRoomURL();
     try {
-        await navigator.share({ url: roomURL });
+        await navigator.share({ title: 'Join my meeting', url: roomURL });
     } catch (err) {
-        console.error('[Error] navigator share', err);
+        if (err?.name !== 'AbortError') {
+            console.error('[Error] navigator share', err);
+            copyRoomURL();
+        }
     }
+}
+
+// "Your meeting's ready" card (bottom left while waiting), like Google Meet
+function showShareCard() {
+    const card = document.getElementById('shareCard');
+    const url = document.getElementById('shareCardUrl');
+    if (!card || !url) return;
+    url.textContent = roomURL.replace(/^https?:\/\//, '');
+    url.title = roomURL;
+    setShareCardQrOpen(false);
+    card.hidden = false;
+    animateCSS(card, 'fadeInUp');
+}
+
+function hideShareCard() {
+    const card = document.getElementById('shareCard');
+    if (card) card.hidden = true;
+}
+
+function setShareCardQrOpen(open) {
+    const qr = document.getElementById('shareCardQr');
+    const toggle = document.getElementById('shareCardQrToggle');
+    if (!qr || !toggle) return;
+    qr.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Hide QR code' : 'Show a QR code for the meeting link');
+    toggle.classList.toggle('active', open);
+}
+
+function toggleShareCardQr() {
+    const qr = document.getElementById('shareCardQr');
+    if (!qr) return;
+    if (!qr.hidden) return setShareCardQrOpen(false);
+    try {
+        makeRoomQR();
+        setShareCardQrOpen(true);
+    } catch (err) {
+        console.warn('QR code unavailable', err);
+    }
+}
+
+async function copyShareCardLink() {
+    if (!(await copyRoomURL())) return;
+    const btn = document.getElementById('shareCardCopy');
+    if (!btn) return;
+    btn.classList.add('copied', 'fa-check');
+    btn.classList.remove('fa-copy');
+    setTimeout(() => {
+        btn.classList.remove('copied', 'fa-check');
+        btn.classList.add('fa-copy');
+    }, 1500);
+}
+
+function initShareCard() {
+    const byId = (id) => document.getElementById(id);
+    if (!byId('shareCard')) return;
+    byId('shareCardClose').onclick = hideShareCard;
+    byId('shareCardInvite').onclick = shareRoom;
+    byId('shareCardCopy').onclick = copyShareCardLink;
+    byId('shareCardQrToggle').onclick = toggleShareCardQr;
 }
 
 function handleBodyEvents() {

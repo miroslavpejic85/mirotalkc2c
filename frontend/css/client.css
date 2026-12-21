@@ -109,8 +109,6 @@
     --loading-ring-soft: rgba(255, 255, 255, 0.06);
     --loading-ring-active: #ffffff;
     --loading-shadow: 0 20px 60px rgba(0, 0, 0, 0.32);
-    --qr-heading-color: #54d996;
-    --qr-link-color: #8aa2ff;
     --swal-bg: rgba(25, 27, 31, 0.97);
     --swal-border: rgba(255, 255, 255, 0.14);
     --swal-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
@@ -165,8 +163,6 @@
     --loading-ring-soft: rgba(32, 33, 35, 0.07);
     --loading-ring-active: #202123;
     --loading-shadow: 0 20px 60px rgba(32, 33, 35, 0.16);
-    --qr-heading-color: #147044;
-    --qr-link-color: #244fc7;
     --swal-bg: rgba(255, 255, 255, 0.98);
     --swal-border: rgba(32, 33, 35, 0.16);
     --swal-shadow: 0 24px 70px rgba(32, 33, 35, 0.24);
@@ -642,13 +638,171 @@ body.waiting-bar-reserved #waitingOverlayBottom {
 }
 
 /*--------------------------------------------------------------
-# Room QR
+# "Your meeting's ready" share card
 --------------------------------------------------------------*/
 
-#qrRoomContainer {
+.share-card {
+    position: absolute;
+    left: 16px;
+    /* Above the waiting buttons dock: its padding + control size + dock padding/border + gap */
+    bottom: calc(var(--call-control-size) + 30px + max(20px, env(safe-area-inset-bottom)));
+    z-index: 2;
     display: flex;
-    justify-content: center;
+    box-sizing: border-box;
+    width: min(360px, calc(100vw - 32px));
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 20px 20px;
+    color: var(--panel-text-color);
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    background: var(--panel-bg);
+    box-shadow: var(--loading-shadow);
+    pointer-events: auto;
+    --animate-duration: 0.25s;
+}
+
+.share-card[hidden],
+.share-card-qr[hidden] {
+    display: none;
+}
+
+.share-card-header {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.share-card-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.share-card-icon-btn {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: var(--panel-text-muted);
+    font-size: 0.95rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.share-card-icon-btn:hover {
+    color: var(--panel-text-color);
+    background: var(--panel-control-hover);
+}
+
+.share-card-icon-btn:focus-visible,
+.share-card-invite:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.share-card-icon-btn.copied {
+    color: var(--success-color);
+}
+
+.share-card-icon-btn.active {
+    color: var(--accent-color);
+}
+
+.share-card-invite {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px 10px 16px;
+    color: var(--accent-contrast);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent-solid);
+    cursor: pointer;
+    transition: filter 0.15s ease;
+}
+
+.share-card-invite:hover {
+    filter: brightness(1.1);
+}
+
+.share-card-text {
+    margin: 0;
+    color: var(--panel-text-muted);
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.share-card-link {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 4px 4px 14px;
+    border-radius: 10px;
+    background: var(--panel-control-bg);
+}
+
+.share-card-link span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    user-select: all;
+}
+
+.share-card-qr {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+/* Dark modules on white whatever the theme: inverted codes don't scan with every phone camera */
+#qrRoom {
+    width: 168px;
+    height: 168px;
+    padding: 6px;
+    border-radius: 12px;
+    background: #ffffff;
+    image-rendering: pixelated;
+}
+
+.share-card-qr figcaption {
+    color: var(--panel-text-muted);
+    font-size: 0.8rem;
+}
+
+/* Scanning your own screen makes no sense on a phone or tablet */
+@media (hover: none) and (pointer: coarse) {
+    .share-card-qr-toggle,
+    .share-card-qr {
+        display: none !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .share-card {
+        left: 12px;
+        right: 12px;
+        bottom: calc(var(--call-control-size) + 26px + max(16px, env(safe-area-inset-bottom)));
+        width: auto;
+    }
 }
 
 /*--------------------------------------------------------------
@@ -1753,34 +1907,6 @@ video::-webkit-media-controls {
     background: transparent !important;
     color: var(--panel-text-color) !important;
     margin: 1rem 1.5rem 0 !important;
-}
-
-.qr-room-heading {
-    margin: 18px 0 8px;
-    color: var(--qr-heading-color);
-    font-size: 1rem;
-    font-weight: 700;
-}
-
-.qr-room-description {
-    max-width: 32rem;
-    margin: 0 auto;
-    color: var(--panel-text-muted);
-    font-size: 0.88rem;
-    line-height: 1.55;
-}
-
-.qr-room-url {
-    margin: 18px auto 0;
-    color: var(--qr-link-color);
-    font-size: 0.88rem;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-#qrRoom {
-    max-width: 100%;
-    height: auto;
 }
 
 .swal2-popup:not(.swal2-toast) {

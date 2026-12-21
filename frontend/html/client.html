@@ -160,6 +160,43 @@
                     ></button>
                 </div>
             </div>
+            <section id="shareCard" class="share-card" aria-labelledby="shareCardTitle" hidden>
+                <header class="share-card-header">
+                    <h2 id="shareCardTitle">Your meeting's ready</h2>
+                    <button
+                        id="shareCardClose"
+                        class="share-card-icon-btn fas fa-xmark"
+                        type="button"
+                        aria-label="Close"
+                    ></button>
+                </header>
+                <button id="shareCardInvite" class="share-card-invite" type="button">
+                    <i class="fas fa-user-plus" aria-hidden="true"></i>
+                    <span>Add others</span>
+                </button>
+                <p class="share-card-text">Or share this meeting link with others you want in the meeting</p>
+                <div class="share-card-link">
+                    <span id="shareCardUrl"></span>
+                    <button
+                        id="shareCardCopy"
+                        class="share-card-icon-btn fas fa-copy"
+                        type="button"
+                        aria-label="Copy meeting link"
+                    ></button>
+                    <button
+                        id="shareCardQrToggle"
+                        class="share-card-icon-btn share-card-qr-toggle fas fa-qrcode"
+                        type="button"
+                        aria-label="Show a QR code for the meeting link"
+                        aria-controls="shareCardQr"
+                        aria-expanded="false"
+                    ></button>
+                </div>
+                <figure id="shareCardQr" class="share-card-qr" hidden>
+                    <canvas id="qrRoom" aria-label="QR code for the meeting link" role="img"></canvas>
+                    <figcaption>Scan with your phone to join</figcaption>
+                </figure>
+            </section>
         </div>
 
         <div id="buttonsBar">
