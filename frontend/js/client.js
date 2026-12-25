@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.51
+ * @version 1.5.52
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -44,7 +44,7 @@ const buttonsBar = document.getElementById('buttonsBar');
 const hideMeBtn = document.getElementById('hideMeBtn');
 const audioBtn = document.getElementById('audioBtn');
 const videoBtn = document.getElementById('videoBtn');
-const swapCameraBtn = document.getElementById('swapCameraBtn');
+const swapCameraBtn = createSwapCameraBtn();
 const settingsBtn = document.getElementById('settingsBtn');
 const screenShareBtn = document.getElementById('screenShareBtn');
 const leaveBtn = document.getElementById('leaveBtn');
@@ -272,7 +272,6 @@ const tooltips = [
             hideMeBtn,
             videoBtn,
             audioBtn,
-            swapCameraBtn,
             screenShareBtn,
             recordingBtn,
             chatOpenBtn,
@@ -1091,7 +1090,7 @@ function setLocalMedia(stream) {
     // Header buttons
     if (!isMobileDevice) myVideoHeader.appendChild(myVideoDraggableBtn);
     myVideoHeader.appendChild(myAudioStatusIcon);
-    if (hasVideo) myVideoHeader.appendChild(myVideoMenu.button);
+    if (hasVideo) myVideoHeader.append(swapCameraBtn, myVideoMenu.button);
     myVideoFooter.appendChild(myVideoPeerName);
 
     // Media element
@@ -2116,13 +2115,14 @@ function swapCamera() {
     if (recording && recording.isStreamRecording()) {
         return popupMessage('toast', 'Recording', 'Cannot swap camera while recording', 'top', null, 'warning');
     }
-    camera = camera == 'user' ? 'environment' : 'user';
-    const camVideo = camera == 'user' ? true : { facingMode: { exact: camera } };
-    navigator.mediaDevices
-        .getUserMedia({ video: camVideo })
+    swapCameraBtn.disabled = true;
+    getSwapCameraStream(camera === 'user' ? 'environment' : 'user')
         .then(async (camStream) => {
+            const wasVideoActive = isVideoStreaming;
+            // A new track starts enabled: keep the camera off if it was off
+            camStream.getVideoTracks()[0].enabled = wasVideoActive;
             activeVideoDeviceId = getStreamDeviceId(camStream, 'video') || activeVideoDeviceId;
-            selectDevice(videoSource, activeVideoDeviceId);
+            restoreDeviceSelect(videoSource, activeVideoDeviceId, setLocalStorageCameraConfig);
             camera = detectCameraFacingMode(camStream);
             stopCameraEffects();
             if (hasVideoTrack(localMediaStream)) {
@@ -2132,13 +2132,35 @@ function swapCamera() {
             camStream = new MediaStream([...camStream.getVideoTracks(), ...localMediaStream.getAudioTracks()]);
             refreshMyLocalVideoStream(camStream);
             refreshMyVideoStreamToPeers(camStream);
-            setLocalVideoStatus(true);
+            setLocalVideoStatus(wasVideoActive);
             handleCameraMirror(window.myVideo, camera);
         })
         .catch((err) => {
-            console.error('[Error] to swapping camera', err);
-            popupMessage('error', 'Swap camera', 'Error to swapping the camera ' + err);
+            console.error('[Error] swapCamera', err);
+            popupMessage('error', 'Switch camera', 'Error while switching camera: ' + err);
+        })
+        .finally(() => updateBackgroundControls());
+}
+
+/**
+ * Open the front ('user') or back ('environment') camera with the selected video quality
+ * @param {string} facingMode
+ * @returns {Promise<MediaStream>}
+ */
+async function getSwapCameraStream(facingMode) {
+    try {
+        return await navigator.mediaDevices.getUserMedia({
+            video: { ...getVideoConstraints(), facingMode: { exact: facingMode } },
         });
+    } catch (err) {
+        if (err.name !== 'OverconstrainedError') throw err;
+        // The other camera may not support the selected quality, and some front cameras do not report a facing mode
+        const camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: facingMode === 'user' ? facingMode : { exact: facingMode } },
+        });
+        resetVideoConstraints();
+        return camStream;
+    }
 }
 
 async function toggleScreenSharing() {
@@ -2695,7 +2717,7 @@ function setLocalStorageSpeakerConfig(target) {
 }
 
 /**
- * Put the select back on the device still in use after a failed swap and save it as the preference
+ * Show the device in use in the select (after a camera switch or a failed change) and save it as the preference
  * @param {HTMLSelectElement} select
  * @param {string|null} deviceId
  * @param {function} setLocalStorageConfig
@@ -2765,6 +2787,17 @@ function restoreCameraControls() {
     updateBackgroundControls();
     setupSwapCameraBtn();
     updateMediaButtonsUI();
+}
+
+// Created once and moved into each new self-view, so its state survives when the self-view is rebuilt
+function createSwapCameraBtn() {
+    const button = document.createElement('button');
+    button.id = 'swapCameraBtn';
+    button.type = 'button';
+    button.className = 'fas fa-camera-rotate';
+    button.style.display = 'none';
+    button.setAttribute('aria-label', 'Switch camera');
+    return button;
 }
 
 async function setupSwapCameraBtn() {

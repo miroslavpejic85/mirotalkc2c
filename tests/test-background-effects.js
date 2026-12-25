@@ -255,6 +255,8 @@ describe('camera background integration', () => {
             'stopScreenComposer',
             'setShareButtons',
             'changeCamera',
+            'swapCamera',
+            'getSwapCameraStream',
         ]);
     });
 
@@ -380,6 +382,92 @@ describe('camera background integration', () => {
         assert.equal(context.cameraEffects.mode, 'blur');
         assert.equal(stream.getAudioTracks()[0], audio);
         assert.equal(audio.stopped, 0);
+    });
+
+    describe('switch camera button', () => {
+        let requests;
+        let failures;
+        let back;
+        let statuses;
+
+        const swap = async () => {
+            context.swapCamera();
+            await new Promise(setImmediate);
+        };
+
+        beforeEach(() => {
+            requests = [];
+            failures = [];
+            statuses = [];
+            back = makeTrack('video', 'back');
+            context.setLocalStorageCameraConfig = () => {};
+            context.resetVideoConstraints = sinon.spy();
+            context.restoreDeviceSelect = sinon.spy();
+            context.getStreamDeviceId = (stream) => stream.getVideoTracks()[0].id;
+            context.detectCameraFacingMode = (stream) =>
+                stream.getVideoTracks()[0].id === 'back' ? 'environment' : 'user';
+            context.refreshMyVideoStreamToPeers = (stream) => statuses.push(stream.getVideoTracks()[0].enabled);
+            context.navigator = {
+                mediaDevices: {
+                    getUserMedia: async ({ video }) => {
+                        requests.push(JSON.parse(JSON.stringify(video)));
+                        const name = failures.shift();
+                        if (name) throw Object.assign(new Error(name), { name });
+                        return new TestStream([back]);
+                    },
+                },
+            };
+        });
+
+        it('keeps the video quality and saves the new camera', async () => {
+            await swap();
+            assert.deepEqual(requests, [{ frameRate: 30, facingMode: { exact: 'environment' } }]);
+            assert.equal(context.camera, 'environment');
+            assert.equal(camera.stopped, 1);
+            assert.equal(context.localMediaStream.getVideoTracks()[0], back);
+            assert.equal(context.localMediaStream.getAudioTracks()[0], audio);
+            assert.ok(context.restoreDeviceSelect.calledOnceWith(context.videoSource, 'back'));
+            assert.equal(context.swapCameraBtn.disabled, false);
+        });
+
+        it('keeps the camera off, also for the peers', async () => {
+            context.isVideoStreaming = false;
+            await swap();
+            assert.equal(context.isVideoStreaming, false);
+            assert.equal(back.enabled, false);
+            assert.deepEqual(statuses, [false]);
+        });
+
+        it('requests the same camera again after a failure', async () => {
+            failures = ['NotReadableError'];
+            await swap();
+            assert.equal(context.camera, 'user');
+            assert.equal(camera.stopped, 0);
+            assert.equal(context.swapCameraBtn.disabled, false);
+            await swap();
+            assert.deepEqual(
+                requests.map((video) => video.facingMode.exact),
+                ['environment', 'environment']
+            );
+        });
+
+        it('falls back to the default quality when the other camera does not support the selected one', async () => {
+            failures = ['OverconstrainedError'];
+            await swap();
+            assert.deepEqual(requests[1], { facingMode: { exact: 'environment' } });
+            assert.ok(context.resetVideoConstraints.calledOnce);
+            assert.equal(context.camera, 'environment');
+        });
+
+        it('asks for the front camera explicitly when switching back', async () => {
+            context.camera = 'environment';
+            failures = ['OverconstrainedError'];
+            await swap();
+            assert.deepEqual(
+                requests.map((video) => video.facingMode),
+                [{ exact: 'user' }, 'user']
+            );
+        });
     });
 
     it('does not reattach a processor after teardown during model loading', async () => {

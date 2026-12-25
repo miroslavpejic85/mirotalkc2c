@@ -1363,6 +1363,11 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     box-shadow: 0 0 0 3px var(--call-control-focus);
 }
 
+.videoHeader button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
 .videoHeader .peerVolumeControl {
     display: inline-flex;
     align-items: center;
