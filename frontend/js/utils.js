@@ -371,6 +371,17 @@ function setTippy(element, content, placement) {
     }
 }
 
+/**
+ * Update the accessible name of a button together with its tooltip, so they always match
+ * @param {HTMLElement|null} element
+ * @param {string} label
+ */
+function setButtonLabel(element, label) {
+    if (!element || element.getAttribute('aria-label') === label) return;
+    element.setAttribute('aria-label', label);
+    element._tippy?.setContent(label);
+}
+
 function changeAspectRatio(aspectRatio) {
     const videoElements = document.querySelectorAll('video');
     videoElements.forEach((video) => {

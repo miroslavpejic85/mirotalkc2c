@@ -93,8 +93,8 @@
                         <span class="dot"></span>
                     </div>
                     <div class="waiting-text">
-                        <span class="waiting-label">Waiting for participant</span>
-                        <span class="waiting-hint">Share the room link to invite someone</span>
+                        <span class="waiting-label">Waiting for others to join</span>
+                        <span class="waiting-hint">Share the meeting link to invite someone</span>
                     </div>
                 </div>
             </div>
@@ -112,19 +112,19 @@
                         id="initHideMeBtn"
                         class="action-btn fas fa-user"
                         type="button"
-                        aria-label="Hide my video"
+                        aria-label="Hide self-view"
                     ></button>
                     <button
                         id="initVideoBtn"
                         class="action-btn fas fa-video"
                         type="button"
-                        aria-label="Toggle camera"
+                        aria-label="Turn off camera"
                     ></button>
                     <button
                         id="initAudioBtn"
                         class="action-btn fas fa-microphone"
                         type="button"
-                        aria-label="Toggle microphone"
+                        aria-label="Mute microphone"
                     ></button>
                     <button
                         id="initScreenShareBtn"
@@ -152,7 +152,7 @@
                         id="initLeaveBtn"
                         class="action-btn fas fa-phone-slash red"
                         type="button"
-                        aria-label="Leave room"
+                        aria-label="Leave meeting"
                     ></button>
                 </div>
             </div>
@@ -196,8 +196,8 @@
         </div>
 
         <div id="buttonsBar">
-            <button id="hideMeBtn" class="action-btn fas fa-user" type="button" aria-label="Hide my video"></button>
-            <button id="videoBtn" class="action-btn fas fa-video" type="button" aria-label="Toggle camera"></button>
+            <button id="hideMeBtn" class="action-btn fas fa-user" type="button" aria-label="Hide self-view"></button>
+            <button id="videoBtn" class="action-btn fas fa-video" type="button" aria-label="Turn off camera"></button>
             <div id="audioControl" class="action-control">
                 <span id="pushToTalkStatus" class="push-to-talk-status hidden" role="status" aria-live="polite"
                     >Transmitting...</span
@@ -206,7 +206,7 @@
                     id="audioBtn"
                     class="action-btn fas fa-microphone"
                     type="button"
-                    aria-label="Toggle microphone"
+                    aria-label="Mute microphone"
                 ></button>
             </div>
             <button
@@ -225,7 +225,7 @@
                 id="recordingBtn"
                 class="action-btn fas fa-record-vinyl"
                 type="button"
-                aria-label="Toggle recording"
+                aria-label="Start recording"
             ></button>
             <button
                 id="chatOpenBtn"
@@ -247,7 +247,7 @@
                 id="leaveBtn"
                 class="action-btn fas fa-phone-slash red"
                 type="button"
-                aria-label="Leave room"
+                aria-label="Leave meeting"
             ></button>
         </div>
 
@@ -285,13 +285,7 @@
         <div id="settings" role="region" aria-label="Settings">
             <div class="settings-header">
                 <span class="settings-title"><i class="fas fa-sliders"></i> Settings</span>
-                <button
-                    id="settingsCloseBtn"
-                    class="fas fa-times"
-                    type="button"
-                    title="Close settings"
-                    aria-label="Close settings"
-                ></button>
+                <button id="settingsCloseBtn" class="fas fa-times" type="button" aria-label="Close settings"></button>
             </div>
 
             <div class="settings-content">
@@ -319,7 +313,7 @@
                             <option value="qvga">QVGA</option>
                             <option value="vga">VGA</option>
                             <option value="hd">HD</option>
-                            <option value="fhd">FULL HD</option>
+                            <option value="fhd">Full HD</option>
                             <option value="2k">2K</option>
                             <option value="4k">4K</option>
                             <option value="6k">6K</option>
@@ -383,7 +377,7 @@
                         <input id="switchMaxVideoQuality" class="toggle" type="checkbox" />
                     </div>
                     <div id="aspectRatioDiv" class="settings-toggle-row">
-                        <label for="switchKeepAspectRatio"><i class="fas fa-display"></i> Aspect ratio</label>
+                        <label for="switchKeepAspectRatio"><i class="fas fa-display"></i> Keep aspect ratio</label>
                         <input id="switchKeepAspectRatio" class="toggle" type="checkbox" />
                     </div>
                 </div>
@@ -456,61 +450,28 @@
             <div class="header">
                 <span class="title"><i class="fas fa-comments"></i> Chat</span>
                 <div class="header-buttons">
-                    <button
-                        id="chatSaveBtn"
-                        class="fas fa-download"
-                        type="button"
-                        title="Save messages"
-                        aria-label="Save messages"
-                    ></button>
-                    <button
-                        id="chatCleanBtn"
-                        class="fas fa-trash"
-                        type="button"
-                        title="Clear messages"
-                        aria-label="Clear messages"
-                    ></button>
-                    <button
-                        id="chatCloseBtn"
-                        class="fas fa-times"
-                        type="button"
-                        title="Close chat"
-                        aria-label="Close chat"
-                    ></button>
+                    <button id="chatSaveBtn" class="fas fa-download" type="button" aria-label="Save messages"></button>
+                    <button id="chatCleanBtn" class="fas fa-trash" type="button" aria-label="Clear messages"></button>
+                    <button id="chatCloseBtn" class="fas fa-times" type="button" aria-label="Close chat"></button>
                 </div>
             </div>
             <div class="body" id="chatBody">
                 <div id="chatEmptyNotice" class="chat-empty-notice">
                     <span class="chat-empty-icon" aria-hidden="true"><i class="fas fa-message"></i></span>
-                    <h5 class="chat-empty-title">Start Conversation</h5>
-                    <p class="chat-empty-desc">
-                        There are no messages here yet. Start a conversation by sending a message.
-                    </p>
+                    <h5 class="chat-empty-title">No messages yet</h5>
+                    <p class="chat-empty-desc">Send a message to start the conversation.</p>
                 </div>
             </div>
             <div class="footer">
                 <div class="footer-buttons">
-                    <button
-                        id="chatEmojiBtn"
-                        class="fas fa-smile"
-                        type="button"
-                        title="Choose emoji"
-                        aria-label="Choose emoji"
-                    ></button>
-                    <button
-                        id="chatFileBtn"
-                        class="fas fa-paperclip"
-                        type="button"
-                        title="Send file"
-                        aria-label="Send file"
-                    ></button>
+                    <button id="chatEmojiBtn" class="fas fa-smile" type="button" aria-label="Choose emoji"></button>
+                    <button id="chatFileBtn" class="fas fa-paperclip" type="button" aria-label="Send file"></button>
                     <input type="file" id="chatFileInput" />
                     <textarea id="chatInput" rows="1" placeholder="Write a message..." aria-label="Message"></textarea>
                     <button
                         id="chatSendBtn"
                         class="fas fa-paper-plane"
                         type="button"
-                        title="Send message"
                         aria-label="Send message"
                     ></button>
                 </div>

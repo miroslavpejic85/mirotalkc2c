@@ -51,7 +51,7 @@ class Recording {
         } catch (err) {
             this._recordingStream = false;
             console.error('MediaRecorder error', err);
-            popupMessage('error', 'MediaRecorder', "Can't start stream recording" + err);
+            popupMessage('error', 'MediaRecorder', 'Unable to start the recording: ' + err);
             return false;
         }
     }
@@ -60,6 +60,7 @@ class Recording {
         if (this._audioSelect) elemDisable(this._audioSelect, this._recordingStream);
         if (this._videoSelect) elemDisable(this._videoSelect, this._recordingStream);
         this._recordingBtn.classList.toggle('red');
+        setButtonLabel(this._recordingBtn, this._recordingStream ? 'Stop recording' : 'Start recording');
     }
 
     isStreamRecording() {
@@ -89,19 +90,19 @@ class Recording {
             const type = this._recordedBlobs[0].type.includes('mp4') ? 'mp4' : 'webm';
             const rawBlob = new Blob(this._recordedBlobs, { type: 'video/' + type });
             const recFileName = getDataTimeString() + '-recording.' + type;
-            const currentDevice = isMobileDevice ? 'MOBILE' : 'PC';
+            const currentDevice = isMobileDevice ? 'device' : 'computer';
             const blobFileSize = this.bytesToSize(rawBlob.size);
             popupMessage(
                 'html',
                 'Recording',
                 `<div style="text-align: left;">
-					🔴 &nbsp; Recording Info:
+					🔴 &nbsp; Recording info
 					<ul>
                         <li>Time: ${this._recordingTime.innerText}</li>
 						<li>File: ${recFileName}</li>
 						<li>Size: ${blobFileSize}</li>
 					</ul>
-					Please wait to be processed, then will be downloaded to your ${currentDevice} device.
+					The recording is being processed and will download to your ${currentDevice} shortly.
 				</div>`,
                 'top'
             );

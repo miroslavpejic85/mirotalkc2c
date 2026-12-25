@@ -372,6 +372,8 @@ describe('screen sharing with the camera bubble', () => {
                 return new TestStream([makeTrack('video', 'returned-camera'), audio]);
             },
             className: { videoOn: 'on', videoOff: 'off', screenOn: 'screen', screenOff: 'stop' },
+            setButtonLabel() {},
+            updateMediaButtonsUI() {},
         });
         loadFunctions(context, [
             'updateBackgroundControls',

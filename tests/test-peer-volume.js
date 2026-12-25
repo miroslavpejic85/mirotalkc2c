@@ -6,6 +6,7 @@ const path = require('path');
 const vm = require('vm');
 
 const clientSource = fs.readFileSync(path.join(__dirname, '../frontend/js/client.js'), 'utf8');
+const utilsSource = fs.readFileSync(path.join(__dirname, '../frontend/js/utils.js'), 'utf8');
 
 function extractFunction(source, name) {
     const start = source.indexOf(`function ${name}(`);
@@ -25,6 +26,9 @@ function makeTarget(props = {}) {
         },
         setAttribute(name, value) {
             this.attributes[name] = value;
+        },
+        getAttribute(name) {
+            return this.attributes[name] ?? null;
         },
     });
 }
@@ -54,6 +58,7 @@ function createContext() {
         className: { volumeOn: 'volume-on', volumeOff: 'volume-off' },
         peerVolumes: {},
     });
+    vm.runInContext(extractFunction(utilsSource, 'setButtonLabel'), context);
     vm.runInContext(extractFunction(clientSource, 'handlePeerVolume'), context);
     return context;
 }
@@ -71,9 +76,11 @@ describe('Remote peer volume control', () => {
         const { media, btn, slider } = setup(createContext());
         assert.equal(btn.className, 'volume-on');
         assert.equal(slider.value, '100');
+        assert.equal(btn.attributes['aria-label'], 'Mute participant');
 
         btn.emit('click');
         assert.equal(media.muted, true);
+        assert.equal(btn.attributes['aria-label'], 'Unmute participant');
         assert.equal(btn.className, 'volume-off');
         assert.equal(slider.value, '0');
 

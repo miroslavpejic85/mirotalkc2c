@@ -326,6 +326,8 @@ describe('sharing a video/audio file', () => {
             window: { myVideo: { style: {} } },
             console: { error() {}, warn() {}, log() {} },
             className: { audioOn: 'on', audioOff: 'off', screenOn: 'screen', screenOff: 'stop' },
+            setButtonLabel() {},
+            updateMediaButtonsUI() {},
             audioBtn: control(),
             initAudioBtn: control(),
             screenShareBtn: control(),

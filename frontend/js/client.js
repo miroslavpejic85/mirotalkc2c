@@ -305,25 +305,46 @@ let videoFpsSelectedIndex = 0;
 let surveyURL = false;
 let redirectURL = false;
 
+// The tooltip text is the button aria-label, see client.html
 const tooltips = [
-    { element: inviteBtn, text: 'Invite people', position: 'top' },
-    { element: initHideMeBtn, text: 'Hide myself', position: 'top' },
-    { element: initVideoBtn, text: 'Toggle video', position: 'top' },
-    { element: initAudioBtn, text: 'Toggle audio', position: 'top' },
-    { element: initScreenShareBtn, text: 'Share screen or file', position: 'top' },
-    { element: initChatOpenBtn, text: 'Toggle chat', position: 'top' },
-    { element: initSettingsBtn, text: 'Toggle settings', position: 'top' },
-    { element: initLeaveBtn, text: 'Leave room', position: 'top' },
-    { element: hideMeBtn, text: 'Hide myself', position: 'top' },
-    { element: videoBtn, text: 'Toggle video', position: 'top' },
-    { element: audioBtn, text: 'Toggle audio', position: 'top' },
-    { element: swapCameraBtn, text: 'Swap camera', position: 'top' },
-    { element: screenShareBtn, text: 'Share screen or file', position: 'top' },
-    { element: recordingBtn, text: 'Toggle recording', position: 'top' },
-    { element: chatOpenBtn, text: 'Toggle chat', position: 'top' },
-    { element: settingsBtn, text: 'Toggle settings', position: 'top' },
-    { element: leaveBtn, text: 'Leave room', position: 'top' },
-    //...
+    {
+        position: 'top',
+        elements: [
+            inviteBtn,
+            initHideMeBtn,
+            initVideoBtn,
+            initAudioBtn,
+            initScreenShareBtn,
+            initChatOpenBtn,
+            initSettingsBtn,
+            initLeaveBtn,
+            hideMeBtn,
+            videoBtn,
+            audioBtn,
+            swapCameraBtn,
+            screenShareBtn,
+            recordingBtn,
+            chatOpenBtn,
+            settingsBtn,
+            leaveBtn,
+            chatEmojiBtn,
+            chatFileBtn,
+            chatSendBtn,
+        ],
+    },
+    {
+        position: 'bottom',
+        elements: [
+            settingsCloseBtn,
+            chatSaveBtn,
+            chatCleanBtn,
+            chatCloseBtn,
+            fileStreamPlayBtn,
+            fileStreamLoopBtn,
+            fileStreamMonitorBtn,
+            fileStreamStopBtn,
+        ],
+    },
 ];
 
 function thereIsPeerConnections() {
@@ -382,14 +403,18 @@ function observeButtonsBarReserve() {
 // Mirror chat/settings visibility to toggle buttons (aria-expanded) and <body> (layout), whatever code path opens them
 function observeSidePanels() {
     const panels = [
-        { panel: chat, buttons: [chatOpenBtn, initChatOpenBtn] },
-        { panel: settings, buttons: [settingsBtn, initSettingsBtn] },
+        { panel: chat, buttons: [chatOpenBtn, initChatOpenBtn], name: 'chat' },
+        { panel: settings, buttons: [settingsBtn, initSettingsBtn], name: 'settings' },
     ];
     const isOpen = (panel) => panel.style.display !== 'none' && panel.style.display !== '';
     const sync = () => {
-        panels.forEach(({ panel, buttons }) => {
+        panels.forEach(({ panel, buttons, name }) => {
             const open = isOpen(panel);
-            buttons.forEach((btn) => btn && btn.setAttribute('aria-expanded', String(open)));
+            buttons.forEach((btn) => {
+                if (!btn) return;
+                btn.setAttribute('aria-expanded', String(open));
+                setButtonLabel(btn, `${open ? 'Close' : 'Open'} ${name}`);
+            });
         });
         document.body.classList.toggle(
             'side-panel-open',
@@ -406,11 +431,11 @@ function initClient() {
     console.log('Location', window.location);
 
     if (!isWebRTCSupported) {
-        return popupMessage('warning', 'WebRTC', 'This browser seems not supported WebRTC!');
+        return popupMessage('warning', 'WebRTC', 'This browser does not support WebRTC');
     }
 
-    tooltips.forEach(({ element, text, position }) => {
-        setTippy(element, text, position);
+    tooltips.forEach(({ elements, position }) => {
+        elements.forEach((element) => setTippy(element, element.getAttribute('aria-label'), position));
     });
 
     console.log('Connecting to signaling server');
@@ -1171,7 +1196,7 @@ function setLocalMedia(stream) {
 
     // Tooltips
     if (hasVideo) setTippy(myVideoMenu.button, 'More options', 'bottom');
-    setTippy(myVideoPeerName, 'Username', 'top');
+    setTippy(myVideoPeerName, 'Your name', 'top');
 
     if (!isMobileDevice) {
         makeDraggable(myVideoWrap, myVideoDraggableBtn);
@@ -1336,8 +1361,8 @@ function setRemoteMedia(stream, peers, peerId) {
         setTippy(remoteFullScreenBtn, 'Full screen', 'bottom');
         setTippy(remoteVideoMenu.button, 'More options', 'bottom');
     }
-    setTippy(remoteVolumeBtn, 'Mute/unmute participant', 'bottom');
-    setTippy(remoteVideoPeerName, 'Username', 'top');
+    setTippy(remoteVolumeBtn, remoteVolumeBtn.getAttribute('aria-label') || 'Mute participant', 'bottom');
+    setTippy(remoteVideoPeerName, 'Participant name', 'top');
 }
 
 /**
@@ -1358,7 +1383,7 @@ function handlePeerVolume(peerId, volumeBtn, volumeSlider, mediaElem) {
     const render = () => {
         const silent = mediaElem.muted || mediaElem.volume === 0;
         volumeBtn.className = silent ? className.volumeOff : className.volumeOn;
-        volumeBtn.setAttribute('aria-pressed', String(silent));
+        setButtonLabel(volumeBtn, silent ? 'Unmute participant' : 'Mute participant');
         volumeSlider.value = String(Math.round((mediaElem.muted ? 0 : mediaElem.volume) * 100));
     };
 
@@ -1471,6 +1496,7 @@ function updatePushToTalkIcon() {
     audioBtn.className =
         'action-btn ' +
         (isPushToTalkActive ? 'fas fa-microphone-lines' : isAudioStreaming ? className.audioOn : className.audioOff);
+    updateMediaButtonsUI();
 }
 
 function setPushToTalkPressed(pressed) {
@@ -1777,6 +1803,9 @@ function toggleHideMe() {
     const isVideoWrapHidden = window.myVideoWrap.style.display == 'none';
     hideMeBtn.className = 'action-btn ' + (isVideoWrapHidden ? className.user : className.userOff);
     initHideMeBtn.className = 'action-btn ' + (isVideoWrapHidden ? className.user : className.userOff);
+    [hideMeBtn, initHideMeBtn].forEach((btn) => {
+        setButtonLabel(btn, isVideoWrapHidden ? 'Hide self-view' : 'Show self-view');
+    });
     if (isVideoWrapHidden) {
         elemDisplay(window.myVideoWrap, true);
         animateCSS(window.myVideoWrap, 'fadeInLeft');
@@ -2339,8 +2368,11 @@ function canStartSharing() {
 
 function setShareButtons(active) {
     const name = 'action-btn ' + (active ? className.screenOff : className.screenOn);
-    if (initScreenShareBtn) initScreenShareBtn.className = name;
-    if (screenShareBtn) screenShareBtn.className = name;
+    [initScreenShareBtn, screenShareBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.className = name;
+        setButtonLabel(btn, active ? 'Stop sharing' : 'Share screen or file');
+    });
 }
 
 // While sharing a file the microphone is mixed with the file audio: (un)muting only affects the microphone
@@ -2498,7 +2530,7 @@ function updateFileStreamBar() {
     if (!streamer) return;
     const duration = Number.isFinite(streamer.duration) ? streamer.duration : 0;
     fileStreamPlayBtn.className = streamer.paused ? 'fas fa-play' : 'fas fa-pause';
-    fileStreamPlayBtn.setAttribute('aria-label', streamer.paused ? 'Play' : 'Pause');
+    setButtonLabel(fileStreamPlayBtn, streamer.paused ? 'Play' : 'Pause');
     fileStreamTime.textContent = FileStreamer.formatTime(streamer.currentTime);
     fileStreamDuration.textContent = FileStreamer.formatTime(duration);
     fileStreamSeek.max = String(duration);
@@ -2762,7 +2794,7 @@ function disableMicrophoneControls() {
     showNoDevice(audioSource, 'No microphone');
     elemDisable(switchNoiseSuppression, true);
     elemDisplay(pushToTalkDiv, false);
-    updateMediaUnavailableUI();
+    updateMediaButtonsUI();
 }
 
 // Without a camera there is nothing to configure, the button stays visible to explain why and to retry
@@ -2774,14 +2806,14 @@ function disableCameraControls() {
     showNoDevice(videoSource, 'No camera');
     backgroundEffectSelect.value = 'off';
     updateBackgroundControls();
-    updateMediaUnavailableUI();
+    updateMediaButtonsUI();
 }
 
 function restoreMicrophoneControls() {
     audioSource.disabled = false;
     elemDisable(switchNoiseSuppression, false);
     if (!isMobileDevice) pushToTalkDiv.style.display = '';
-    updateMediaUnavailableUI();
+    updateMediaButtonsUI();
 }
 
 function restoreCameraControls() {
@@ -2790,7 +2822,7 @@ function restoreCameraControls() {
     elemDisable(videoQualitySelect, localStorageConfig.video.settings.best_quality);
     updateBackgroundControls();
     setupSwapCameraBtn();
-    updateMediaUnavailableUI();
+    updateMediaButtonsUI();
 }
 
 async function setupSwapCameraBtn() {
@@ -2812,26 +2844,29 @@ async function setupSwapCameraBtn() {
 }
 
 /**
- * Mark the mic/camera buttons as unavailable (they stay clickable to explain why and to retry)
+ * Label the mic/camera buttons with what a click does, from the icon they show.
+ * Unavailable devices are marked too: their buttons stay clickable to explain why and to retry.
  */
-function updateMediaUnavailableUI() {
+function updateMediaButtonsUI() {
     const groups = [
         {
             available: microphoneAvailable,
             elements: [audioBtn, initAudioBtn],
-            tooltip: 'Toggle audio',
-            label: 'Toggle microphone',
-            unavailable: 'My audio is disabled, click to try again',
+            offIcon: 'fa-microphone-slash',
+            on: 'Mute microphone',
+            off: 'Unmute microphone',
+            unavailable: 'Microphone unavailable, click to try again',
         },
         {
             available: cameraAvailable,
             elements: [videoBtn, initVideoBtn],
-            tooltip: 'Toggle video',
-            label: 'Toggle camera',
-            unavailable: 'My video is disabled, click to try again',
+            offIcon: 'fa-video-slash',
+            on: 'Turn off camera',
+            off: 'Turn on camera',
+            unavailable: 'Camera unavailable, click to try again',
         },
     ];
-    groups.forEach(({ available, elements, tooltip, label, unavailable }) => {
+    groups.forEach(({ available, elements, offIcon, on, off, unavailable }) => {
         elements.forEach((el) => {
             if (!el) return;
             if (available) {
@@ -2839,8 +2874,9 @@ function updateMediaUnavailableUI() {
             } else {
                 el.setAttribute('data-media-unavailable', 'true');
             }
-            el.setAttribute('aria-label', available ? label : unavailable);
-            setTippy(el, available ? tooltip : unavailable, 'top');
+            const isPushToTalk = el === audioBtn && isPushToTalkActive;
+            const label = isPushToTalk ? 'Hold the space bar to talk' : el.classList.contains(offIcon) ? off : on;
+            setButtonLabel(el, available ? label : unavailable);
         });
     });
 }
@@ -2990,7 +3026,7 @@ async function retryMediaAccess(kinds) {
         if (got.video) restoreCameraControls();
         syncDeviceSelects();
         updateBackgroundControls();
-        updateMediaUnavailableUI();
+        updateMediaButtonsUI();
     } catch (err) {
         console.error('[Error] apply retried media', err);
     } finally {
@@ -3123,6 +3159,7 @@ function setAudioButtons(active, e = false) {
     if (window.myAudioStatusIcon) setAudioStatusIcon(window.myAudioStatusIcon, active);
     if (audioBtn) audioBtn.className = 'action-btn ' + (active ? className.audioOn : className.audioOff);
     if (initAudioBtn) initAudioBtn.className = 'action-btn ' + (active ? className.audioOn : className.audioOff);
+    updateMediaButtonsUI();
 }
 
 // Microphone indicator in the video header (status only, not a control)
@@ -3142,6 +3179,7 @@ function setVideoButtons(active, e = false) {
     if (e) e.target.className = active ? className.videoOn : className.videoOff;
     if (videoBtn) videoBtn.className = 'action-btn ' + (active ? className.videoOn : className.videoOff);
     if (initVideoBtn) initVideoBtn.className = 'action-btn ' + (active ? className.videoOn : className.videoOff);
+    updateMediaButtonsUI();
     if (window.myVideoAvatarImage) elemDisplay(window.myVideoAvatarImage, active ? false : true);
 }
 

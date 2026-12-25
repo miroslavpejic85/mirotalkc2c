@@ -55,7 +55,6 @@
     --chat-empty-title: #e0e0e0;
     --chat-empty-text: #b0b0b0;
     --btn-bg: #f5f5f5;
-    --btn-color: #ffffff;
     --text-color: #f5f5f5;
     /* Brand blue, same as the landing page: --accent-color for outlines/borders/text (AA on the panels),
        --accent-solid for filled actions with --accent-contrast text. --neutral-* keep secondary hovers monochrome. */
@@ -67,10 +66,8 @@
     --neutral-strong-contrast: #121316;
     --danger-color: #ff4d4d;
     --success-color: #4caf50;
-    --hover-color: #fdfdfd;
     --border: 0.1px solid #45494c;
     --border-radius: 1rem;
-    --video-hf-bg: rgba(0, 0, 0, 0.5);
     --video-stage-bg: #090b0e;
     --video-obj-fit: cover;
     --my-video-wrap-width: 360px; /* Safari */
@@ -100,7 +97,35 @@
     --call-control-border: rgba(255, 255, 255, 0.14);
     --call-control-size: 3rem;
     --call-control-off-bg: #ffffff;
+    --call-control-off-hover: #e6e6e6;
     --call-control-off-color: #121316;
+    --call-control-color: #ffffff;
+    --call-control-hover-border: rgba(255, 255, 255, 0.28);
+    --call-control-active-bg: rgba(255, 255, 255, 0.24);
+    --call-control-active-border: rgba(255, 255, 255, 0.6);
+    --call-control-strong-border: rgba(255, 255, 255, 0.85);
+    --call-control-shadow: 0 3px 10px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --call-control-shadow-hover: 0 5px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --call-control-focus: rgba(255, 255, 255, 0.72);
+    --call-dock-border: rgba(255, 255, 255, 0.12);
+    --call-dock-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    --waiting-status-bg: rgba(0, 0, 0, 0.55);
+    --waiting-status-text: rgba(255, 255, 255, 0.95);
+    --waiting-status-muted: rgba(255, 255, 255, 0.68);
+    --waiting-scrim: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 60%, transparent 100%);
+    --video-chip-bg: rgba(13, 15, 18, 0.76);
+    --video-chip-border: rgba(255, 255, 255, 0.13);
+    --video-chip-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+    --video-chip-text: #ffffff;
+    --video-chip-hover: rgba(255, 255, 255, 0.18);
+    --video-menu-bg: rgba(24, 26, 30, 0.96);
+    --video-menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --video-spinner-bg: rgba(0, 0, 0, 0.8);
+    --avatar-bg: #1a1c1f;
+    --avatar-border: rgba(255, 255, 255, 0.18);
+    --avatar-halo: rgba(255, 255, 255, 0.035);
+    --tooltip-bg: #3a3d43;
+    --tooltip-text: #ffffff;
     --loading-bg: #27282b;
     --loading-border: rgba(255, 255, 255, 0.12);
     --loading-text: #f5f5f5;
@@ -176,6 +201,43 @@
     --accent-glow: rgba(43, 92, 230, 0.18);
     --neutral-strong: #202123;
     --neutral-strong-contrast: #ffffff;
+    --danger-color: #d93636;
+    --success-color: #16865c;
+    --border: 1px solid rgba(32, 33, 35, 0.16);
+    --video-stage-bg: #d9dde5;
+    --call-dock-bg: rgba(255, 255, 255, 0.9);
+    --call-dock-border: rgba(32, 33, 35, 0.1);
+    --call-dock-shadow: 0 10px 28px rgba(32, 33, 35, 0.16);
+    --call-control-color: #202123;
+    --call-control-bg: #eef0f4;
+    --call-control-hover: #dfe3ea;
+    --call-control-border: rgba(32, 33, 35, 0.1);
+    --call-control-hover-border: rgba(32, 33, 35, 0.2);
+    --call-control-active-bg: #d3d9e4;
+    --call-control-active-border: rgba(32, 33, 35, 0.45);
+    --call-control-strong-border: rgba(32, 33, 35, 0.75);
+    --call-control-off-bg: #202123;
+    --call-control-off-hover: #3b3d42;
+    --call-control-off-color: #ffffff;
+    --call-control-shadow: 0 1px 3px rgba(32, 33, 35, 0.08);
+    --call-control-shadow-hover: 0 4px 12px rgba(32, 33, 35, 0.14);
+    --call-control-focus: rgba(43, 92, 230, 0.55);
+    --waiting-status-bg: rgba(255, 255, 255, 0.9);
+    --waiting-status-text: #202123;
+    --waiting-status-muted: #62656c;
+    --waiting-scrim: none;
+    --video-chip-bg: rgba(255, 255, 255, 0.88);
+    --video-chip-border: rgba(32, 33, 35, 0.1);
+    --video-chip-shadow: 0 6px 18px rgba(32, 33, 35, 0.14);
+    --video-chip-text: #202123;
+    --video-chip-hover: rgba(32, 33, 35, 0.1);
+    --video-menu-bg: rgba(255, 255, 255, 0.98);
+    --video-menu-shadow: 0 12px 32px rgba(32, 33, 35, 0.2);
+    --video-spinner-bg: rgba(217, 221, 229, 0.88);
+    --avatar-bg: #6b7280;
+    --avatar-border: rgba(255, 255, 255, 0.7);
+    --avatar-halo: rgba(255, 255, 255, 0.45);
+    --tooltip-bg: #202123;
 }
 
 * {
@@ -252,11 +314,11 @@ body {
     box-sizing: border-box;
     padding: 10px 22px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.55);
+    background: var(--waiting-status-bg);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--call-dock-border);
+    box-shadow: var(--call-dock-shadow);
 }
 
 .waiting-status .waiting-dots {
@@ -278,14 +340,14 @@ body {
 }
 
 .waiting-label {
-    color: rgba(255, 255, 255, 0.95);
+    color: var(--waiting-status-text);
     font-size: 0.92rem;
     font-weight: 600;
     line-height: 1.25;
 }
 
 .waiting-hint {
-    color: rgba(255, 255, 255, 0.68);
+    color: var(--waiting-status-muted);
     font-size: 0.76rem;
     line-height: 1.3;
 }
@@ -301,7 +363,7 @@ body {
     padding: 20px 16px;
     padding-bottom: max(20px, env(safe-area-inset-bottom));
     pointer-events: auto;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.3) 60%, transparent 100%);
+    background: var(--waiting-scrim);
 }
 
 .waiting-buttons {
@@ -313,10 +375,10 @@ body {
     gap: 8px;
     max-width: 100%;
     padding: 8px 10px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--call-dock-border);
     border-radius: 999px;
     background: var(--call-dock-bg);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--call-dock-shadow);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
 }
@@ -426,7 +488,7 @@ body {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--waiting-status-text);
     animation: waiting-bounce 1.4s ease-in-out infinite;
 }
 
@@ -471,12 +533,10 @@ body {
     padding: 0;
     border: 1px solid var(--call-control-border);
     border-radius: 50%;
-    color: var(--btn-color);
+    color: var(--call-control-color);
     background: var(--call-control-bg);
     /* No backdrop-filter here: the dock already blurs, and nested backdrop-filters render dark on iOS Safari */
-    box-shadow:
-        0 3px 10px rgba(0, 0, 0, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: var(--call-control-shadow);
     cursor: pointer;
     font-size: 1rem;
     text-align: center;
@@ -489,25 +549,20 @@ body {
 }
 
 .action-btn:hover {
-    color: var(--hover-color);
-    border-color: rgba(255, 255, 255, 0.28);
+    border-color: var(--call-control-hover-border);
     background: var(--call-control-hover);
-    box-shadow:
-        0 5px 14px rgba(0, 0, 0, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: var(--call-control-shadow-hover);
     transform: translateY(-1px);
 }
 
 .action-btn:active {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    box-shadow: var(--call-control-shadow);
     transform: translateY(0) scale(0.96);
 }
 
 .action-btn:focus-visible {
     outline: none;
-    box-shadow:
-        0 4px 14px rgba(0, 0, 0, 0.3),
-        0 0 0 3px rgba(255, 255, 255, 0.72);
+    box-shadow: 0 0 0 3px var(--call-control-focus);
 }
 
 .action-btn:disabled {
@@ -518,52 +573,43 @@ body {
 
 /* Invite is the primary next step while waiting: outlined, so it doesn't read as an "off" toggle */
 #inviteBtn {
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.14);
+    border: 2px solid var(--call-control-strong-border);
 }
 
 #inviteBtn:hover,
 #inviteBtn[aria-expanded='true'] {
-    border-color: #ffffff;
-    background: rgba(255, 255, 255, 0.24);
+    border-color: var(--call-control-color);
+    background: var(--call-control-active-bg);
 }
 
 /* Open state for panel toggles (chat, settings, invite) */
 .action-btn[aria-expanded='true'] {
-    border-color: rgba(255, 255, 255, 0.6);
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.24);
+    border-color: var(--call-control-active-border);
+    background: var(--call-control-active-bg);
 }
 
-/* Off / attention state (muted mic, camera off, hidden self-view, sharing screen): inverted to white */
+/* Off / attention state (muted mic, camera off, hidden self-view, sharing screen): inverted (white on dark, ink on light) */
 .action-btn.fa-microphone-slash,
 .action-btn.fa-video-slash,
 .action-btn.fa-user-slash,
 .action-btn.fa-stop-circle {
     border-color: var(--call-control-off-bg);
     color: var(--call-control-off-color) !important;
-    background: var(--call-control-off-bg) !important;
+    background: var(--call-control-off-bg);
 }
 
 .action-btn.fa-microphone-slash:hover,
 .action-btn.fa-video-slash:hover,
 .action-btn.fa-user-slash:hover,
 .action-btn.fa-stop-circle:hover {
-    background: #e6e6e6 !important;
+    border-color: var(--call-control-off-hover);
+    background: var(--call-control-off-hover);
 }
 
-#leaveBtn,
-#initLeaveBtn {
-    border-color: rgba(255, 77, 77, 0.45);
-    color: #ffffff;
-    background: rgba(255, 77, 77, 0.86);
-}
-
-#leaveBtn:hover,
-#initLeaveBtn:hover {
-    border-color: rgba(255, 132, 132, 0.72);
-    background: #e84444;
+/* Leave and active recording: the fill comes from .red (common.css) */
+.action-btn.red,
+.action-btn.red:hover {
+    border-color: transparent;
 }
 
 /* Full-screen video preview in waiting state */
@@ -819,10 +865,10 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     justify-content: center;
     align-items: center;
     gap: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--call-dock-border);
     border-radius: 999px;
     background: var(--call-dock-bg);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--call-dock-shadow);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     transition: right 0.18s ease;
@@ -851,7 +897,7 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     bottom: calc(100% + 14px);
     z-index: 2;
     padding: 5px 9px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid var(--panel-border);
     border-radius: 6px;
     color: var(--panel-text-color);
     background: var(--panel-bg);
@@ -866,15 +912,14 @@ body.waiting-bar-reserved #waitingOverlayBottom {
 
 #buttonsBar #audioControl.ptt-enabled:not(.ptt-transmitting) > #audioBtn {
     border-color: var(--call-control-off-bg);
-    color: var(--call-control-off-color) !important;
-    background: var(--call-control-off-bg) !important;
+    color: var(--call-control-off-color);
+    background: var(--call-control-off-bg);
 }
 
 #buttonsBar #audioControl.ptt-transmitting > #audioBtn {
-    border-color: rgba(255, 255, 255, 0.6);
-    color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.24) !important;
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+    border-color: var(--call-control-active-border);
+    background: var(--call-control-active-bg);
+    box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 /* Playback controls of a shared video/audio file */
@@ -892,11 +937,11 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     padding: 6px 10px;
     align-items: center;
     gap: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--call-dock-border);
     border-radius: 12px;
-    color: #ffffff;
+    color: var(--call-control-color);
     background: var(--call-dock-bg);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--call-dock-shadow);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     font-size: 13px;
@@ -934,12 +979,16 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     padding: 0;
     border: 1px solid var(--call-control-border);
     border-radius: 8px;
-    color: #ffffff;
+    color: var(--call-control-color);
     background: var(--call-control-bg);
     cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
 }
 
 #fileStreamBar button:hover {
+    border-color: var(--call-control-hover-border);
     background: var(--call-control-hover);
 }
 
@@ -954,7 +1003,13 @@ body.waiting-bar-reserved #waitingOverlayBottom {
 }
 
 #fileStreamBar #fileStreamStopBtn {
+    border-color: transparent;
+    color: #ffffff;
     background: var(--danger-color);
+}
+
+#fileStreamBar #fileStreamStopBtn:hover {
+    filter: brightness(0.9);
 }
 
 #fileStreamSeek {
@@ -974,13 +1029,6 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     #fileStreamVolume {
         display: none;
     }
-}
-
-.fa-user-slash,
-.fa-microphone-slash,
-.fa-video-slash {
-    background: var(--danger-color) !important;
-    color: white !important;
 }
 
 /* Blocked/unavailable camera or microphone: dimmed with a warning badge, still clickable to explain why and retry */
@@ -1074,6 +1122,12 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     overflow: hidden;
 }
 
+/* Lift the self-view from the stage: both share the same color when the cameras are off */
+:root[data-theme='light'] .myVideoWrap:not(.waitingFullScreen) {
+    --video-stage-bg: #eef0f4;
+    box-shadow: 0 6px 18px rgba(32, 33, 35, 0.14);
+}
+
 /* Video spinner overlay */
 .video-spinner {
     position: absolute;
@@ -1082,7 +1136,7 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.8);
+    background: var(--video-spinner-bg);
 }
 
 .video-spinner .loading-spinner {
@@ -1135,13 +1189,13 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     overflow: visible;
     width: auto;
     padding: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.13);
+    border: 1px solid var(--video-chip-border);
     border-radius: 10px;
     font-size: small;
     font-weight: bold;
     text-align: right;
-    background: rgba(13, 15, 18, 0.76);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+    background: var(--video-chip-bg);
+    box-shadow: var(--video-chip-shadow);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     cursor: default;
@@ -1158,7 +1212,7 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     border: 0;
     border-radius: 7px;
     background: transparent;
-    color: var(--btn-color);
+    color: var(--video-chip-text);
     font-size: 0.82rem;
 }
 
@@ -1172,8 +1226,7 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
 
 .videoHeader button:hover,
 .videoHeader button[aria-expanded='true'] {
-    background: rgba(255, 255, 255, 0.18);
-    color: #fff;
+    background: var(--video-chip-hover);
     transform: none;
     box-shadow: none;
 }
@@ -1185,14 +1238,13 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
 }
 
 .audioStatusIcon.fa-microphone-slash {
-    background: transparent !important;
-    color: var(--danger-color) !important;
+    color: var(--danger-color);
     opacity: 1;
 }
 
 /* Focus mode is toggled inside the menu: keep it noticeable while the menu is closed */
 .focusMode .videoMenuBtn {
-    color: #8aa6ff;
+    color: var(--accent-color);
 }
 
 .videoHeader button:active {
@@ -1201,7 +1253,7 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
 
 .videoHeader button:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 0 3px var(--call-control-focus);
 }
 
 .videoHeader .peerVolumeControl {
@@ -1213,7 +1265,7 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     display: none;
     width: 80px;
     margin: 0 8px;
-    accent-color: #ffffff;
+    accent-color: var(--video-chip-text);
     cursor: pointer;
 }
 
@@ -1231,10 +1283,10 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     margin: 0;
     padding: 5px;
     overflow-y: auto;
-    border: 1px solid rgba(255, 255, 255, 0.13);
+    border: 1px solid var(--video-chip-border);
     border-radius: 10px;
-    background: rgba(24, 26, 30, 0.96);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    background: var(--video-menu-bg);
+    box-shadow: var(--video-menu-shadow);
 }
 
 .videoMenu[hidden] {
@@ -1252,7 +1304,7 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     border: 0;
     border-radius: 7px;
     background: transparent;
-    color: #fff;
+    color: var(--video-chip-text);
     font-family: var(--font-sans);
     font-size: 0.82rem;
     font-weight: 500;
@@ -1273,19 +1325,19 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
 
 .videoMenuItem[aria-checked='true']::after {
     content: '\f00c';
-    color: #8aa6ff;
+    color: var(--accent-color);
     font-family: 'Font Awesome 6 Free';
     font-weight: 900;
 }
 
 .videoMenuItem:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--video-chip-hover);
     transform: none;
     box-shadow: none;
 }
 
 .videoMenuItem:focus-visible {
-    outline: 2px solid rgba(255, 255, 255, 0.6);
+    outline: 2px solid var(--call-control-focus);
     outline-offset: -2px;
 }
 
@@ -1350,6 +1402,21 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     white-space: nowrap;
 }
 
+/* White text with a dark glow looks dirty on the light stage: use a chip like the video header */
+:root[data-theme='light'] .videoFooter,
+:root[data-theme='light'] .remoteVideoFooter {
+    padding: 4px 9px;
+    border: 1px solid var(--video-chip-border);
+    border-radius: 8px;
+    background: var(--video-chip-bg);
+    text-shadow: none;
+}
+
+:root[data-theme='light'] .videoFooter *,
+:root[data-theme='light'] .remoteVideoFooter * {
+    color: var(--video-chip-text);
+}
+
 /* Self-view: smaller header to cover less of the video */
 .myVideoWrap:not(.focusMode) .videoHeader {
     top: 6px;
@@ -1384,27 +1451,24 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     width: clamp(60px, 8vh, 120px);
     height: clamp(60px, 8vh, 120px);
     margin: auto;
-    border: 2px solid rgba(255, 255, 255, 0.12);
+    border: 2px solid var(--avatar-border);
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--avatar-bg);
     object-fit: cover;
-    opacity: 0.96;
+    /* A camera that is off still sends black frames: the last shadow paints the stage over the whole video */
     box-shadow:
-        0 0 0 7px rgba(255, 255, 255, 0.035),
-        0 10px 32px rgba(0, 0, 0, 0.4);
+        0 0 0 7px var(--avatar-halo),
+        0 0 0 200vmax var(--video-stage-bg);
     animation: avatarFadeIn 0.3s ease-out;
 }
 
 .videoAvatarImage.camera-off-avatar {
     padding: clamp(18px, 2.5vh, 30px);
-    border-color: rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.07);
     object-fit: contain;
 }
 
 .videoAvatarImage.profile-avatar {
     padding: 0;
-    border-color: rgba(255, 255, 255, 0.28);
 }
 
 .remoteVideoWrap .videoAvatarImage {
@@ -1424,7 +1488,7 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
         transform: scale(0.9);
     }
     to {
-        opacity: 0.96;
+        opacity: 1;
         transform: scale(1);
     }
 }
@@ -1443,7 +1507,7 @@ video {
     width: 100%;
     height: 100%;
     border-radius: var(--border-radius);
-    background: #000000;
+    background: var(--video-stage-bg);
     object-fit: cover;
     cursor: pointer;
 }
@@ -1618,7 +1682,7 @@ video::-webkit-media-controls {
     border: 1px solid var(--panel-border);
     border-radius: 8px;
     overflow: hidden;
-    background: #000000;
+    background: var(--video-stage-bg);
 }
 
 .settings-video-preview[hidden] {
@@ -1642,7 +1706,7 @@ video::-webkit-media-controls {
     place-items: center;
     font-size: 1.6rem;
     color: var(--panel-text-muted);
-    background: #000000;
+    background: var(--video-stage-bg);
 }
 
 .settings-video-preview.is-off .settings-video-preview-off {
@@ -2126,6 +2190,23 @@ body.swal2-toast-shown .swal2-container.swal2-backdrop-show {
         margin-right: 0.5rem !important;
         margin-left: 0.5rem !important;
     }
+}
+
+/*--------------------------------------------------------------
+# Tooltips (tippy)
+--------------------------------------------------------------*/
+
+.tippy-box {
+    border-radius: 8px;
+    color: var(--tooltip-text);
+    background: var(--tooltip-bg);
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.tippy-arrow {
+    color: var(--tooltip-bg);
 }
 
 /*--------------------------------------------------------------

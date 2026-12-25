@@ -227,6 +227,8 @@ describe('camera background integration', () => {
                 savedConfigs.push(JSON.parse(JSON.stringify(context.localStorageConfig.video.settings.background)));
             },
             className: { videoOn: 'on', videoOff: 'off', screenOn: 'screen', screenOff: 'stop' },
+            setButtonLabel() {},
+            updateMediaButtonsUI() {},
         });
         loadFunctions(context, '../frontend/js/client.js', [
             'updateBackgroundControls',
