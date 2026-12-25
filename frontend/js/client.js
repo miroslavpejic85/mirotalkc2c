@@ -340,7 +340,7 @@ document.addEventListener('DOMContentLoaded', function () {
     observeButtonsBarReserve();
 });
 
-// On mobile and narrow screens, keep the video above the buttons bar (in room and while waiting) instead of under it
+// While the buttons are pinned, keep the video above the buttons bar (in room and while waiting) instead of under it
 function syncButtonsBarReserve() {
     const waitingBar = document.getElementById('waitingOverlayBottom');
     const bars = [

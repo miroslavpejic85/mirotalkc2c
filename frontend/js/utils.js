@@ -536,10 +536,9 @@ function handleBodyEvents() {
     document.body.addEventListener('pointerdown', revealButtons);
 }
 
-// Mobile devices and narrow screens keep the buttons visible by default; users can override this in settings
+// The buttons stay visible by default on every device; users can override this in settings
 function isButtonsBarPinned() {
-    const pinnedSetting = localStorageConfig?.video?.settings?.buttons_bar_pinned;
-    return pinnedSetting ?? (isMobileDevice || window.matchMedia('(max-width: 600px)').matches);
+    return localStorageConfig?.video?.settings?.buttons_bar_pinned ?? true;
 }
 
 function checkElements() {

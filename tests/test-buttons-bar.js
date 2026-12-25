@@ -15,7 +15,7 @@ function extractFunction(source, name) {
     return source.slice(start, end);
 }
 
-function createContext({ mobile = false, narrow = false, pinnedSetting = null } = {}) {
+function createContext({ pinnedSetting = null } = {}) {
     const classes = new Set();
     const customProperties = new Map();
     const buttonsBar = { offsetHeight: 50, style: { display: 'flex' } };
@@ -28,7 +28,6 @@ function createContext({ mobile = false, narrow = false, pinnedSetting = null } 
         },
     };
     const context = vm.createContext({
-        isMobileDevice: mobile,
         localStorageConfig: config,
         buttonsBar,
         waitingDivContainer: { style: { display: 'block' } },
@@ -58,7 +57,6 @@ function createContext({ mobile = false, narrow = false, pinnedSetting = null } 
         },
         toggleClassElements() {},
         setTimeout() {},
-        window: { matchMedia: () => ({ matches: narrow }) },
         animations: [],
         classes,
         customProperties,
@@ -70,18 +68,13 @@ function createContext({ mobile = false, narrow = false, pinnedSetting = null } 
 }
 
 describe('main buttons visibility preference', () => {
-    it('defaults to pinned on mobile and narrow screens', () => {
-        assert.equal(vm.runInContext('isButtonsBarPinned()', createContext({ mobile: true }).context), true);
-        assert.equal(vm.runInContext('isButtonsBarPinned()', createContext({ narrow: true }).context), true);
-        assert.equal(vm.runInContext('isButtonsBarPinned()', createContext().context), false);
+    it('defaults to pinned on every device', () => {
+        assert.equal(vm.runInContext('isButtonsBarPinned()', createContext().context), true);
     });
 
-    it('allows the saved setting to override the automatic behavior', () => {
+    it('allows the saved setting to override the default', () => {
         assert.equal(vm.runInContext('isButtonsBarPinned()', createContext({ pinnedSetting: true }).context), true);
-        assert.equal(
-            vm.runInContext('isButtonsBarPinned()', createContext({ mobile: true, pinnedSetting: false }).context),
-            false
-        );
+        assert.equal(vm.runInContext('isButtonsBarPinned()', createContext({ pinnedSetting: false }).context), false);
     });
 
     it('auto-hides the pre-join controls when visibility is disabled', async () => {
