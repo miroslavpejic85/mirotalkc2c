@@ -65,11 +65,6 @@ class LocalStorage {
                     },
                 },
             },
-            chat: {
-                settings: {
-                    convert_emoticons: false,
-                },
-            },
         };
     }
 

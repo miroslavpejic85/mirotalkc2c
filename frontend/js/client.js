@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.50
+ * @version 1.5.51
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -85,7 +85,6 @@ const pushToTalkDiv = document.getElementById('pushToTalkDiv');
 const noiseSuppressionDiv = document.getElementById('noiseSuppressionDiv');
 const switchButtonsBarPinned = document.getElementById('switchButtonsBarPinned');
 const switchLightTheme = document.getElementById('switchLightTheme');
-const switchConvertEmoticons = document.getElementById('switchConvertEmoticons');
 const switchNoiseSuppression = document.getElementById('switchNoiseSuppression');
 const switchMaxVideoQuality = document.getElementById('switchMaxVideoQuality');
 const switchKeepAspectRatio = document.getElementById('switchKeepAspectRatio');
@@ -150,56 +149,6 @@ const swal = {
     background: '#202123',
     textColor: '#ffffff',
 };
-
-const chatInputEmoji = {
-    '<3': '❤️',
-    '</3': '💔',
-    ':D': '😀',
-    ':)': '😃',
-    ';)': '😉',
-    ':(': '😒',
-    ':p': '😛',
-    ';p': '😜',
-    ":'(": '😢',
-    ':+1:': '👍',
-    ':*': '😘',
-    ':O': '😲',
-    ':|': '😐',
-    ':*(': '😭',
-    XD: '😆',
-    ':B': '😎',
-    ':P': '😜',
-    '<(': '👎',
-    '>:(': '😡',
-    ':S': '😟',
-    ':X': '🤐',
-    ';(': '😥',
-    ':T': '😖',
-    ':@': '😠',
-    ':$': '🤑',
-    ':&': '🤗',
-    ':#': '🤔',
-    ':!': '😵',
-    ':W': '😷',
-    ':%': '🤒',
-    ':*!': '🤩',
-    ':G': '😬',
-    ':R': '😋',
-    ':M': '🤮',
-    ':L': '🥴',
-    ':C': '🥺',
-    ':F': '🥳',
-    ':Z': '🤢',
-    ':^': '🤓',
-    ':K': '🤫',
-    ':D!': '🤯',
-    ':H': '🧐',
-    ':U': '🤥',
-    ':V': '🤪',
-    ':N': '🥶',
-    ':J': '🥴',
-};
-const chatInputEmoticons = Object.keys(chatInputEmoji).sort((a, b) => b.length - a.length);
 
 const isVideoPIPSupported = document.pictureInPictureEnabled;
 const isWebRTCSupported = checkWebRTCSupported();
@@ -1686,11 +1635,6 @@ function handleEvents() {
         syncButtonsBarReserve();
         playSound('switch');
     };
-    switchConvertEmoticons.onchange = (e) => {
-        localStorageConfig.chat.settings.convert_emoticons = e.currentTarget.checked;
-        saveLocalStorageConfig();
-        playSound('switch');
-    };
     //switchMaxVideoQuality.checked = localStorageConfig.video.settings.best_quality;
     switchMaxVideoQuality.onchange = (e) => {
         localStorageConfig.video.settings.best_quality = e.currentTarget.checked;
@@ -1782,13 +1726,7 @@ function handleEvents() {
             chatSendBtn.click();
         }
     };
-    chatInput.oninput = function (event) {
-        if (localStorageConfig.chat.settings.convert_emoticons && event.inputType !== 'insertFromPaste') {
-            for (const emoticon of chatInputEmoticons) {
-                const regex = new RegExp(emoticon.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-                this.value = this.value.replace(regex, chatInputEmoji[emoticon]);
-            }
-        }
+    chatInput.oninput = function () {
         checkLineBreaks();
     };
     leaveBtn.onclick = () => {
@@ -3068,7 +3006,6 @@ function loadLocalStorageConfig() {
     }
     switchNoiseSuppression.checked = localStorageConfig?.audio?.settings?.noise_suppression ?? false;
     switchButtonsBarPinned.checked = isButtonsBarPinned();
-    switchConvertEmoticons.checked = localStorageConfig.chat.settings.convert_emoticons;
     switchMaxVideoQuality.checked = localStorageConfig.video.settings.best_quality;
     switchKeepAspectRatio.checked = localStorageConfig.video.settings.aspect_ratio;
     screenCameraSelect.value = getScreenCameraPosition();
