@@ -994,15 +994,23 @@ body.buttons-bar-reserved #callStatus {
     --call-status-bottom: calc(var(--buttons-bar-reserve, 0px) + 8px);
 }
 
-/* Narrow screens: stacked, and the peer name on the same line leaves room for it */
+/* Narrow screens: compact, and the peer name on the same line leaves room for it */
 @media (max-width: 720px) {
     #callStatus {
-        flex-direction: column;
-        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .call-status-item {
+        gap: 5px;
+        padding: 6px 8px;
     }
 
     .remoteVideoWrap .remoteVideoFooter {
         max-width: calc(100% - 170px);
+    }
+
+    body:has(#recordingStatus:not([hidden])) .remoteVideoWrap .remoteVideoFooter {
+        max-width: calc(100% - 246px);
     }
 }
 
@@ -1012,7 +1020,6 @@ body.buttons-bar-reserved #callStatus {
     right: 0;
     bottom: auto;
     left: 0;
-    flex-direction: row;
     justify-content: center;
 }
 
