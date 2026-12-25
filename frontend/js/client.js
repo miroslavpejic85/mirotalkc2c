@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.42
+ * @version 1.5.43
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -3345,63 +3345,117 @@ function handleVideoZoom(videoMedia, videoWrap, videoAvatarImage) {
     const min_zoom = 1;
 
     let zoom = 1;
+    let pan = { x: 0, y: 0 }; // Fraction of the video size, so it still fits when the tile is resized
+
+    // The zoomed video always covers its tile
+    function setPan(x, y) {
+        const max = (zoom - 1) / 2;
+        pan = { x: Math.max(-max, Math.min(max, x)), y: Math.max(-max, Math.min(max, y)) };
+        videoMedia.style.translate = `${pan.x * 100}% ${pan.y * 100}%`;
+    }
+
+    // Zoom keeping the point under `focus` (from the center of the video) in place. Via `scale` + `translate`
+    // around the center origin, so the .mirror rotateY(180deg) still flips around the center and isn't overridden
+    function zoomBy(factor, focus = { x: 0, y: 0 }) {
+        const previousZoom = zoom;
+        zoom = Math.max(min_zoom, Math.min(max_zoom, zoom * factor));
+        const ratio = zoom / previousZoom;
+        videoMedia.style.transformOrigin = 'center';
+        videoMedia.style.scale = zoom;
+        videoMedia.style.cursor = zoom === 1 ? 'pointer' : 'grab';
+        setPan(focus.x * (1 - ratio) + pan.x * ratio, focus.y * (1 - ratio) + pan.y * ratio);
+    }
+
+    function resetZoom() {
+        zoom = 1;
+        pan = { x: 0, y: 0 };
+        videoMedia.style.scale = '';
+        videoMedia.style.translate = '';
+        videoMedia.style.transformOrigin = 'center';
+        videoMedia.style.cursor = 'pointer';
+    }
 
     // Tilt-wheel / horizontal swipe (deltaY 0) must not zoom; leave it to native horizontal scrolling
     const isHorizontalWheel = (e) => e.deltaY === 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY);
 
     if (!isMobileDevice) {
-        if (zoom_center_mode) {
-            videoMedia.addEventListener('wheel', (e) => {
-                if (isHorizontalWheel(e)) return;
-                e.preventDefault();
-                if (isVideoOf()) return;
-                const zoomDirection = e.deltaY > 0 ? 'zoom-out' : 'zoom-in';
-                zoomDirection === 'zoom-in' ? (zoom *= 1.2) : (zoom /= 1.2);
-                zoom = Math.max(min_zoom, Math.min(max_zoom, zoom));
-                videoMedia.style.scale = zoom;
-                videoMedia.style.cursor = zoom === 1 ? 'pointer' : zoomDirection;
-            });
-        } else {
-            videoMedia.addEventListener('wheel', (e) => {
-                if (isHorizontalWheel(e)) return;
-                e.preventDefault();
-                if (isVideoOf()) return;
-                const rect = videoWrap.getBoundingClientRect();
-                const cursorX = e.clientX - rect.left;
-                const cursorY = e.clientY - rect.top;
-                const zoomDirection = e.deltaY > 0 ? 'zoom-out' : 'zoom-in';
-                const scaleFactor = zoomDirection === 'zoom-out' ? zoom_out_factor : zoom_in_factor;
-                zoom *= scaleFactor;
-                zoom = Math.max(min_zoom, Math.min(max_zoom, zoom));
-                // Zoom via `scale` + `translate` around the center origin (same as origin at the cursor),
-                // so the .mirror rotateY(180deg) still flips around the center and isn't overridden
-                const offsetX = (cursorX - videoMedia.offsetWidth / 2) * (1 - zoom);
-                const offsetY = (cursorY - videoMedia.offsetHeight / 2) * (1 - zoom);
-                videoMedia.style.transformOrigin = 'center';
-                videoMedia.style.translate = `${offsetX}px ${offsetY}px`;
-                videoMedia.style.scale = zoom;
-                videoMedia.style.cursor = zoom === 1 ? 'pointer' : zoomDirection;
-            });
-            videoWrap.addEventListener('mouseleave', () => {
-                videoMedia.style.cursor = 'pointer';
-            });
-            videoMedia.addEventListener('mouseleave', () => {
-                videoMedia.style.cursor = 'pointer';
-            });
-        }
+        videoMedia.addEventListener('wheel', (e) => {
+            if (isHorizontalWheel(e)) return;
+            e.preventDefault();
+            if (isVideoOf()) return;
+            if (zoom_center_mode) return zoomBy(e.deltaY < 0 ? 1.2 : 1 / 1.2);
+            const rect = videoWrap.getBoundingClientRect();
+            const focus = {
+                x: (e.clientX - rect.left) / videoMedia.offsetWidth - 0.5,
+                y: (e.clientY - rect.top) / videoMedia.offsetHeight - 0.5,
+            };
+            zoomBy(e.deltaY < 0 ? zoom_in_factor : zoom_out_factor, focus);
+        });
+
+        handleVideoDrag(
+            videoMedia,
+            () => zoom > 1,
+            (dx, dy) => setPan(pan.x + dx / videoMedia.offsetWidth, pan.y + dy / videoMedia.offsetHeight)
+        );
+
+        videoMedia.addEventListener('zoomreset', resetZoom);
     }
     function isVideoOf() {
         return videoAvatarImage.style.display == 'block';
     }
 }
 
+/**
+ * Move a zoomed video around by dragging it with the mouse
+ *
+ * @param {HTMLVideoElement} video
+ * @param {function(): boolean} canDrag
+ * @param {function(number, number): void} onDrag called with the distance in px
+ */
+function handleVideoDrag(video, canDrag, onDrag) {
+    const DRAG_MOVE_PX = 4;
+    let last = null; // Last position while the button is down
+    let isDragged = false;
+
+    video.addEventListener('pointerdown', (e) => {
+        isDragged = false;
+        if (e.pointerType !== 'mouse' || e.button !== 0 || video.controls || !canDrag()) return;
+        last = { x: e.clientX, y: e.clientY };
+        video.setPointerCapture(e.pointerId); // Keep dragging outside of the video
+    });
+
+    video.addEventListener('pointermove', (e) => {
+        if (!last) return;
+        const dx = e.clientX - last.x;
+        const dy = e.clientY - last.y;
+        if (!isDragged && Math.hypot(dx, dy) < DRAG_MOVE_PX) return;
+        isDragged = true;
+        last = { x: e.clientX, y: e.clientY };
+        video.style.cursor = 'grabbing';
+        onDrag(dx, dy);
+    });
+
+    video.addEventListener('lostpointercapture', () => {
+        last = null;
+        video.style.cursor = canDrag() ? 'grab' : 'pointer';
+    });
+
+    // The end of a drag is not a click: do not toggle the full screen or the menu bar
+    video.addEventListener(
+        'click',
+        (e) => {
+            if (isDragged) e.stopPropagation();
+            isDragged = false;
+        },
+        { capture: true }
+    );
+}
+
 function resetVideoZoom() {
     const videoElements = document.querySelectorAll('video');
     videoElements.forEach((video) => {
         video.style.transform = '';
-        video.style.scale = '';
-        video.style.translate = '';
-        video.style.transformOrigin = 'center';
+        video.dispatchEvent(new Event('zoomreset'));
     });
 }
 
