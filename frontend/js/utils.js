@@ -543,7 +543,8 @@ function isButtonsBarPinned() {
 }
 
 function checkElements() {
-    if (!isButtonsBarPinned()) {
+    const isVideoMenuOpen = !!document.querySelector('.videoMenu:not([hidden])');
+    if (!isButtonsBarPinned() && !isVideoMenuOpen) {
         const waitingBar = document.getElementById('waitingOverlayBottom');
         const isWaiting = waitingDivContainer.style.display !== 'none' && waitingDivContainer.style.display !== '';
         const bar = isWaiting ? waitingBar : buttonsBar;

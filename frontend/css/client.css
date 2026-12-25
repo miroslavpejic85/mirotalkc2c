@@ -1131,10 +1131,10 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     right: 10px;
     display: flex;
     align-items: center;
-    gap: 0;
+    gap: 2px;
     overflow: visible;
     width: auto;
-    padding: 5px;
+    padding: 4px;
     border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: 10px;
     font-size: small;
@@ -1147,45 +1147,52 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     cursor: default;
 }
 
-.videoHeader button {
+.videoHeader button,
+.audioStatusIcon {
     display: inline-grid;
     width: 34px;
     height: 34px;
+    margin: 0;
     padding: 0;
     place-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 0;
-    background: rgba(255, 255, 255, 0.08);
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
     color: var(--btn-color);
-    cursor: pointer;
     font-size: 0.82rem;
+}
+
+.videoHeader button {
+    cursor: pointer;
     box-shadow: none;
     transition:
         color 0.2s ease,
-        border-color 0.2s ease,
-        background 0.2s ease,
-        transform 0.2s ease;
-    margin: 0;
+        background 0.2s ease;
 }
 
-.videoHeader button + button {
-    margin-left: -1px;
-}
-
-.videoHeader button:first-child {
-    border-radius: 6px 0 0 6px;
-}
-
-.videoHeader button:last-child {
-    border-radius: 0 6px 6px 0;
-}
-
-.videoHeader button:hover {
-    border-color: rgba(255, 255, 255, 0.5);
-    background: rgba(255, 255, 255, 0.22);
+.videoHeader button:hover,
+.videoHeader button[aria-expanded='true'] {
+    background: rgba(255, 255, 255, 0.18);
     color: #fff;
     transform: none;
     box-shadow: none;
+}
+
+/* Status only: tinted icon instead of the filled red of the clickable off states */
+.audioStatusIcon {
+    width: 26px;
+    opacity: 0.75;
+}
+
+.audioStatusIcon.fa-microphone-slash {
+    background: transparent !important;
+    color: var(--danger-color) !important;
+    opacity: 1;
+}
+
+/* Focus mode is toggled inside the menu: keep it noticeable while the menu is closed */
+.focusMode .videoMenuBtn {
+    color: #8aa6ff;
 }
 
 .videoHeader button:active {
@@ -1200,23 +1207,6 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
 .videoHeader .peerVolumeControl {
     display: inline-flex;
     align-items: center;
-    margin-left: -1px;
-}
-
-.videoHeader .peerVolumeControl:first-child {
-    margin-left: 0;
-}
-
-.videoHeader .peerVolumeControl button {
-    border-radius: 0;
-}
-
-.videoHeader .peerVolumeControl:first-child button {
-    border-radius: 6px 0 0 6px;
-}
-
-.videoHeader .peerVolumeControl + button {
-    margin-left: -1px;
 }
 
 .peerVolumeSlider {
@@ -1225,6 +1215,78 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     margin: 0 8px;
     accent-color: #ffffff;
     cursor: pointer;
+}
+
+.videoMenu {
+    position: fixed;
+    inset: auto;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: max-content;
+    min-width: 190px;
+    max-width: calc(100vw - 12px);
+    max-height: calc(100vh - 12px);
+    margin: 0;
+    padding: 5px;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 10px;
+    background: rgba(24, 26, 30, 0.96);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.videoMenu[hidden] {
+    display: none;
+}
+
+.videoMenuItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-align: left;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.videoMenuItem i {
+    width: 18px;
+    text-align: center;
+    opacity: 0.8;
+}
+
+.videoMenuItem span {
+    flex: 1;
+}
+
+.videoMenuItem[aria-checked='true']::after {
+    content: '\f00c';
+    color: #8aa6ff;
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+}
+
+.videoMenuItem:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: none;
+    box-shadow: none;
+}
+
+.videoMenuItem:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.6);
+    outline-offset: -2px;
 }
 
 /* Touch devices keep only the mute toggle (iOS ignores programmatic volume) */
@@ -1288,29 +1350,23 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     white-space: nowrap;
 }
 
-@media (max-width: 600px) {
-    .myVideoWrap:not(.waitingFullScreen) .videoHeader {
-        top: 6px;
-        right: 6px;
-        padding: 4px;
-    }
+/* Self-view: smaller header to cover less of the video */
+.myVideoWrap:not(.focusMode) .videoHeader {
+    top: 6px;
+    right: 6px;
+    padding: 3px;
+}
 
-    .myVideoWrap:not(.waitingFullScreen) .videoHeader .fa-eye,
-    .myVideoWrap:not(.waitingFullScreen) .videoHeader .fa-images,
-    .myVideoWrap:not(.waitingFullScreen) .videoHeader .fa-rotate-right {
-        display: none;
-    }
+.myVideoWrap:not(.focusMode) .videoHeader button {
+    width: 28px;
+    height: 28px;
+    font-size: 0.75rem;
+}
 
-    .myVideoWrap:not(.waitingFullScreen) .videoHeader button {
-        width: 28px;
-        height: 28px;
-        font-size: 0.72rem;
-    }
-
-    .myVideoWrap:not(.waitingFullScreen) .videoHeader .fa-expand,
-    .myVideoWrap:not(.waitingFullScreen) .videoHeader .fa-compress {
-        border-radius: 6px 0 0 6px;
-    }
+.myVideoWrap:not(.focusMode) .audioStatusIcon {
+    width: 24px;
+    height: 28px;
+    font-size: 0.75rem;
 }
 
 /*--------------------------------------------------------------

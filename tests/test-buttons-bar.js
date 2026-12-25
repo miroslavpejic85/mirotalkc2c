@@ -35,6 +35,7 @@ function createContext({ mobile = false, narrow = false, pinnedSetting = null } 
         waitingBar,
         document: {
             getElementById: () => waitingBar,
+            querySelector: () => null,
             documentElement: {
                 style: {
                     getPropertyValue: (key) => customProperties.get(key) || '',

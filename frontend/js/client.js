@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.43
+ * @version 1.5.45
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -142,6 +142,7 @@ const className = {
     pip: 'fas fa-images',
     focus: 'fas fa-eye',
     rotate: 'fas fa-rotate-right',
+    more: 'videoMenuBtn fas fa-ellipsis-vertical',
 };
 
 const swal = {
@@ -282,6 +283,7 @@ let peersInfo = {};
 let peerDevice = {};
 let peerConnections = {};
 let peerMediaElements = {};
+let activeVideoMenu = null; // open options menu of a video: { button, menu }
 let peerVolumes = {}; // local playback preferences per remote peer: { volume, muted }
 let dataChannels = {};
 const blockedMediaElements = new Set(); // remote <video>/<audio> blocked by the browser autoplay policy (e.g. Safari)
@@ -1076,11 +1078,17 @@ function setLocalMedia(stream) {
     const myVideoFooter = document.createElement('div');
     const myVideoPeerName = document.createElement('h4');
     const myVideoDraggableBtn = document.createElement('button');
-    const myFullScreenBtn = document.createElement('button');
-    const myVideoPiPBtn = document.createElement('button');
-    const myVideoFocusBtn = document.createElement('button');
-    const myVideoRotateBtn = document.createElement('button');
-    const myAudioStatusIcon = document.createElement('button');
+    const myVideoFocusBtn = createVideoMenuItem('myVideoFocus', className.focus, 'Focus mode', { checkable: true });
+    const myFullScreenBtn = createVideoMenuItem('myFullScreen', className.fullScreenOn, 'Full screen');
+    const myVideoPiPBtn = createVideoMenuItem('myVideoPIP', className.pip, 'Picture in picture', { checkable: true });
+    const myVideoRotateBtn = createVideoMenuItem('myVideoRotate', className.rotate, 'Rotate video', { keepOpen: true });
+    const myVideoMenu = createVideoMenu('myVideoMenu', [
+        myVideoFocusBtn,
+        myFullScreenBtn,
+        myVideoPiPBtn,
+        myVideoRotateBtn,
+    ]);
+    const myAudioStatusIcon = document.createElement('span');
     const myVideoAvatarImage = document.createElement('img');
 
     // Set attributes/classes
@@ -1096,31 +1104,16 @@ function setLocalMedia(stream) {
     myVideoDraggableBtn.className = className.draggable;
     myVideoDraggableBtn.style.cursor = 'move';
     myVideoDraggableBtn.setAttribute('aria-label', 'Drag to move my video');
-    myFullScreenBtn.id = 'myFullScreen';
-    myFullScreenBtn.className = className.fullScreenOn;
-    myVideoPiPBtn.id = 'myVideoPIP';
-    myVideoPiPBtn.className = className.pip;
-    myVideoFocusBtn.id = 'myVideoFocus';
-    myVideoFocusBtn.className = className.focus;
-    myVideoRotateBtn.id = 'myVideoRotate';
-    myVideoRotateBtn.className = className.rotate;
     myAudioStatusIcon.id = 'myAudioStatusIcon';
-    myAudioStatusIcon.className = hasAudio ? className.audioOn : className.audioOff;
+    setAudioStatusIcon(myAudioStatusIcon, hasAudio);
     myVideoAvatarImage.id = 'myVideoAvatarImage';
     myVideoAvatarImage.setAttribute('src', image.camOff);
     myVideoAvatarImage.className = 'videoAvatarImage';
 
     // Header buttons
     if (!isMobileDevice) myVideoHeader.appendChild(myVideoDraggableBtn);
-    if (hasVideo) {
-        myVideoHeader.appendChild(myVideoFocusBtn);
-        myVideoHeader.appendChild(myFullScreenBtn);
-        if (isVideoPIPSupported) {
-            myVideoHeader.appendChild(myVideoPiPBtn);
-        }
-        myVideoHeader.appendChild(myVideoRotateBtn);
-    }
     myVideoHeader.appendChild(myAudioStatusIcon);
+    if (hasVideo) myVideoHeader.appendChild(myVideoMenu.button);
     myVideoFooter.appendChild(myVideoPeerName);
 
     // Media element
@@ -1149,6 +1142,7 @@ function setLocalMedia(stream) {
     myVideoWrap.appendChild(myVideoFooter);
     myVideoWrap.appendChild(myVideoAvatarImage);
     myVideoWrap.appendChild(myLocalMedia);
+    if (hasVideo) myVideoWrap.appendChild(myVideoMenu.menu);
     document.body.appendChild(myVideoWrap);
 
     // Update references for later use
@@ -1176,17 +1170,12 @@ function setLocalMedia(stream) {
     setPeerVideoAvatarImgName(myVideoAvatarImage, peerName);
 
     // Tooltips
-    if (hasVideo) {
-        setTippy(myVideoPiPBtn, 'Toggle picture in picture', 'bottom');
-        setTippy(myVideoFocusBtn, 'Toggle Focus mode', 'bottom');
-        setTippy(myVideoRotateBtn, 'Rotate video', 'bottom');
-        setTippy(myFullScreenBtn, 'Toggle full screen', 'bottom');
-    }
-    setTippy(myAudioStatusIcon, 'Audio status', 'bottom');
+    if (hasVideo) setTippy(myVideoMenu.button, 'More options', 'bottom');
     setTippy(myVideoPeerName, 'Username', 'top');
 
     if (!isMobileDevice) {
         makeDraggable(myVideoWrap, myVideoDraggableBtn);
+        myVideoDraggableBtn.addEventListener('mousedown', () => closeVideoMenu());
     }
 
     const audioInitActive = audioParam !== null ? audioParam : localStorageConfig.audio.init.active;
@@ -1228,10 +1217,21 @@ function setRemoteMedia(stream, peers, peerId) {
     const remoteVideoFooter = document.createElement('div');
     const remoteVideoPeerName = document.createElement('h4');
     const remoteFullScreenBtn = document.createElement('button');
-    const remoteVideoFocusBtn = document.createElement('button');
-    const remoteVideoPiPBtn = document.createElement('button');
-    const remoteVideoRotateBtn = document.createElement('button');
-    const remoteAudioStatusIcon = document.createElement('button');
+    const remoteVideoFocusBtn = createVideoMenuItem(peerId + '_remoteVideoFocus', className.focus, 'Focus mode', {
+        checkable: true,
+    });
+    const remoteVideoPiPBtn = createVideoMenuItem(peerId + '_remoteVideoPIP', className.pip, 'Picture in picture', {
+        checkable: true,
+    });
+    const remoteVideoRotateBtn = createVideoMenuItem(peerId + '_remoteVideoRotate', className.rotate, 'Rotate video', {
+        keepOpen: true,
+    });
+    const remoteVideoMenu = createVideoMenu(peerId + '_remoteVideoMenu', [
+        remoteVideoFocusBtn,
+        remoteVideoPiPBtn,
+        remoteVideoRotateBtn,
+    ]);
+    const remoteAudioStatusIcon = document.createElement('span');
     const remoteVolumeControl = document.createElement('span');
     const remoteVolumeSlider = document.createElement('input');
     const remoteVolumeBtn = document.createElement('button');
@@ -1247,14 +1247,8 @@ function setRemoteMedia(stream, peers, peerId) {
     remoteVideoPeerName.innerText = peerName;
     remoteFullScreenBtn.id = peerId + '_remoteFullScreen';
     remoteFullScreenBtn.className = className.fullScreenOn;
-    remoteVideoFocusBtn.id = peerId + '_remoteVideoFocus';
-    remoteVideoFocusBtn.className = className.focus;
-    remoteVideoPiPBtn.id = peerId + '_remoteVideoPIP';
-    remoteVideoPiPBtn.className = className.pip;
-    remoteVideoRotateBtn.id = peerId + '_remoteVideoRotate';
-    remoteVideoRotateBtn.className = className.rotate;
     remoteAudioStatusIcon.id = peerId + '_remoteAudioStatus';
-    remoteAudioStatusIcon.className = hasAudio ? className.audioOn : className.audioOff;
+    setAudioStatusIcon(remoteAudioStatusIcon, hasAudio);
     remoteVolumeControl.id = peerId + '_remoteVolumeControl';
     remoteVolumeControl.className = 'peerVolumeControl';
     remoteVolumeSlider.id = peerId + '_remoteVolume';
@@ -1272,14 +1266,10 @@ function setRemoteMedia(stream, peers, peerId) {
     remoteVideoAvatarImage.className = 'videoAvatarImage';
 
     // Header buttons
-    if (hasVideo) {
-        remoteVideoHeader.appendChild(remoteVideoFocusBtn);
-        remoteVideoHeader.appendChild(remoteFullScreenBtn);
-        remoteVideoHeader.appendChild(remoteVideoPiPBtn);
-        remoteVideoHeader.appendChild(remoteVideoRotateBtn);
-    }
     if (hasVideo || hasAudio) remoteVideoHeader.appendChild(remoteVolumeControl);
+    if (hasVideo) remoteVideoHeader.appendChild(remoteFullScreenBtn);
     remoteVideoHeader.appendChild(remoteAudioStatusIcon);
+    if (hasVideo) remoteVideoHeader.appendChild(remoteVideoMenu.button);
     remoteVideoFooter.appendChild(remoteVideoPeerName);
 
     // Media element
@@ -1317,6 +1307,7 @@ function setRemoteMedia(stream, peers, peerId) {
     remoteVideoWrap.appendChild(remoteVideoAvatarImage);
     if (remoteVideoElem) remoteVideoWrap.appendChild(remoteVideoElem);
     if (remoteAudioElem) remoteVideoWrap.appendChild(remoteAudioElem);
+    if (hasVideo) remoteVideoWrap.appendChild(remoteVideoMenu.menu);
     document.body.appendChild(remoteVideoWrap);
 
     startRemoteMedia(remoteVideoElem, peerName);
@@ -1342,12 +1333,9 @@ function setRemoteMedia(stream, peers, peerId) {
     setPeerAudioStatus(peerId, peerAudio);
 
     if (hasVideo) {
-        setTippy(remoteVideoFocusBtn, 'Focus video', 'bottom');
-        setTippy(remoteFullScreenBtn, 'Toggle full screen', 'bottom');
-        setTippy(remoteVideoPiPBtn, 'Toggle picture in picture', 'bottom');
-        setTippy(remoteVideoRotateBtn, 'Rotate video', 'bottom');
+        setTippy(remoteFullScreenBtn, 'Full screen', 'bottom');
+        setTippy(remoteVideoMenu.button, 'More options', 'bottom');
     }
-    setTippy(remoteAudioStatusIcon, 'Audio status', 'bottom');
     setTippy(remoteVolumeBtn, 'Mute/unmute participant', 'bottom');
     setTippy(remoteVideoPeerName, 'Username', 'top');
 }
@@ -3132,9 +3120,18 @@ function setAudioButtons(active, e = false) {
     const micTrack = getLocalMicTrack();
     if (micTrack) micTrack.enabled = active;
     if (e) e.target.className = active ? className.audioOn : className.audioOff;
-    if (window.myAudioStatusIcon) window.myAudioStatusIcon.className = active ? className.audioOn : className.audioOff;
+    if (window.myAudioStatusIcon) setAudioStatusIcon(window.myAudioStatusIcon, active);
     if (audioBtn) audioBtn.className = 'action-btn ' + (active ? className.audioOn : className.audioOff);
     if (initAudioBtn) initAudioBtn.className = 'action-btn ' + (active ? className.audioOn : className.audioOff);
+}
+
+// Microphone indicator in the video header (status only, not a control)
+function setAudioStatusIcon(icon, active) {
+    const label = active ? 'Microphone on' : 'Microphone off';
+    icon.className = 'audioStatusIcon ' + (active ? className.audioOn : className.audioOff);
+    icon.setAttribute('role', 'img');
+    icon.setAttribute('aria-label', label);
+    icon._tippy ? icon._tippy.setContent(label) : setTippy(icon, label, 'bottom');
 }
 
 function setVideoButtons(active, e = false) {
@@ -3242,11 +3239,134 @@ function refreshMyAudioAndVideoStreamToPeers(stream) {
     logStreamSettingsInfo('refreshMyAudioAndVideoStreamToPeers', localMediaStream);
 }
 
+function createVideoMenuItem(id, iconClass, label, { checkable = false, keepOpen = false } = {}) {
+    const item = document.createElement('button');
+    const icon = document.createElement('i');
+    const text = document.createElement('span');
+    item.id = id;
+    item.type = 'button';
+    item.className = 'videoMenuItem';
+    item.tabIndex = -1;
+    item.setAttribute('role', checkable ? 'menuitemcheckbox' : 'menuitem');
+    if (checkable) item.setAttribute('aria-checked', 'false');
+    if (keepOpen) item.dataset.keepOpen = 'true';
+    icon.className = iconClass;
+    icon.setAttribute('aria-hidden', 'true');
+    text.textContent = label;
+    item.append(icon, text);
+    return item;
+}
+
+/**
+ * Options menu of a video: the button goes in the video header, the menu in the video wrap
+ * @param {string} id
+ * @param {HTMLButtonElement[]} items from createVideoMenuItem
+ * @returns {{ button: HTMLButtonElement, menu: HTMLDivElement }}
+ */
+function createVideoMenu(id, items) {
+    const button = document.createElement('button');
+    const menu = document.createElement('div');
+    button.id = id + 'Btn';
+    button.type = 'button';
+    button.className = className.more;
+    button.setAttribute('aria-haspopup', 'menu');
+    button.setAttribute('aria-expanded', 'false');
+    menu.id = id;
+    menu.className = 'videoMenu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', 'Video options');
+    menu.append(...items);
+    button.addEventListener('click', () => {
+        activeVideoMenu?.menu === menu ? closeVideoMenu() : openVideoMenu(button, menu);
+    });
+    menu.addEventListener('click', (e) => {
+        const item = e.target.closest('.videoMenuItem');
+        // detail is 0 when activated with the keyboard
+        if (item && !item.dataset.keepOpen) closeVideoMenu(e.detail === 0);
+    });
+    return { button, menu };
+}
+
+function openVideoMenu(button, menu) {
+    closeVideoMenu();
+    activeVideoMenu = { button, menu };
+    menu.hidden = false;
+    // Top layer where supported, so no other video or bar can cover the menu
+    if (menu.showPopover) {
+        menu.setAttribute('popover', 'manual');
+        menu.showPopover();
+    }
+    button.setAttribute('aria-expanded', 'true');
+    positionVideoMenu(button.parentElement, menu);
+    getVideoMenuItems(menu)[0]?.focus();
+    document.addEventListener('click', handleVideoMenuOutsideClick, true);
+    document.addEventListener('keydown', handleVideoMenuKeydown);
+    window.addEventListener('resize', handleVideoMenuResize);
+}
+
+function closeVideoMenu(restoreFocus = false) {
+    if (!activeVideoMenu) return;
+    const { button, menu } = activeVideoMenu;
+    activeVideoMenu = null;
+    if (menu.hidePopover) menu.hidePopover();
+    menu.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) button.focus();
+    document.removeEventListener('click', handleVideoMenuOutsideClick, true);
+    document.removeEventListener('keydown', handleVideoMenuKeydown);
+    window.removeEventListener('resize', handleVideoMenuResize);
+}
+
+// Below the header and aligned to its right edge, above it when there is no room, always inside the viewport
+function positionVideoMenu(header, menu) {
+    const gap = 6;
+    const anchor = header.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = menu;
+    const left = Math.max(gap, Math.min(anchor.right - width, window.innerWidth - width - gap));
+    const below = anchor.bottom + gap;
+    const fitsBelow = below + height + gap <= window.innerHeight;
+    menu.style.left = `${left}px`;
+    menu.style.top = `${fitsBelow ? below : Math.max(gap, anchor.top - gap - height)}px`;
+}
+
+function getVideoMenuItems(menu) {
+    return [...menu.children].filter((item) => item.style.display !== 'none');
+}
+
+function handleVideoMenuOutsideClick(e) {
+    const { button, menu } = activeVideoMenu;
+    if (menu.contains(e.target) || button.contains(e.target)) return;
+    closeVideoMenu();
+    // Dismissing the menu by clicking a video must not also toggle its full screen
+    if (e.target.tagName === 'VIDEO') e.stopPropagation();
+}
+
+function handleVideoMenuResize() {
+    closeVideoMenu();
+}
+
+function handleVideoMenuKeydown(e) {
+    if (e.key === 'Escape') return closeVideoMenu(true);
+    if (e.key === 'Tab') return closeVideoMenu(true);
+    const items = getVideoMenuItems(activeVideoMenu.menu);
+    const current = items.indexOf(document.activeElement);
+    const next = {
+        ArrowDown: (current + 1) % items.length,
+        ArrowUp: (Math.max(current, 0) - 1 + items.length) % items.length,
+        Home: 0,
+        End: items.length - 1,
+    }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    items[next].focus();
+}
+
 function handlePictureInPicture(pipBtn, videoMedia) {
     if (isVideoPIPSupported) {
         pipBtn.onclick = () => {
-            if (videoMedia.pictureInPictureElement) {
-                videoMedia.exitPictureInPicture().catch((error) => {
+            if (document.pictureInPictureElement === videoMedia) {
+                document.exitPictureInPicture().catch((error) => {
                     console.error('Failed to exit Picture-in-Picture mode:', error);
                 });
             } else if (!videoMedia.disablePictureInPicture && document.pictureInPictureEnabled) {
@@ -3258,8 +3378,12 @@ function handlePictureInPicture(pipBtn, videoMedia) {
             }
         };
         if (videoMedia) {
+            videoMedia.addEventListener('enterpictureinpicture', () => {
+                pipBtn.setAttribute('aria-checked', 'true');
+            });
             videoMedia.addEventListener('leavepictureinpicture', (event) => {
                 console.log('Exited PiP mode');
+                pipBtn.setAttribute('aria-checked', 'false');
                 if (videoMedia.paused) {
                     videoMedia.play().catch((error) => {
                         console.error('Error playing video after exit PIP mode:', error);
@@ -3276,9 +3400,10 @@ function handleVideoFocusMode(videoFocusBtn, videoWrap, media) {
     if (videoFocusBtn) {
         const allVideoWraps = document.querySelectorAll('.myVideoWrap, .remoteVideoWrap');
         let isFocusMode = false;
-        videoFocusBtn.addEventListener('click', (e) => {
+        videoFocusBtn.addEventListener('click', () => {
             isFocusMode = !isFocusMode;
-            e.target.style.color = isFocusMode ? 'lime' : 'white';
+            videoFocusBtn.setAttribute('aria-checked', String(isFocusMode));
+            videoWrap.classList.toggle('focusMode', isFocusMode);
             if (isFocusMode) {
                 videoWrap.style.position = 'fixed';
                 videoWrap.style.top = '0';
@@ -3324,14 +3449,25 @@ function handleFullScreen(fullScreenBtn, videoWrap, videoMedia) {
     }
 
     fullScreenBtn.onclick = () => {
-        if (isFullScreen()) {
-            goOutFullscreen();
-            fullScreenBtn.className = className.fullScreenOn;
+        isFullScreen() ? goOutFullscreen() : goInFullscreen(videoWrap);
+    };
+    // Also covers leaving the full screen with Esc or the browser controls
+    const render = () => {
+        const active = isFullScreen();
+        const icon = active ? className.fullScreenOff : className.fullScreenOn;
+        const label = active ? 'Exit full screen' : 'Full screen';
+        const menuIcon = fullScreenBtn.querySelector('i');
+        if (menuIcon) {
+            menuIcon.className = icon;
+            fullScreenBtn.querySelector('span').textContent = label;
         } else {
-            goInFullscreen(videoWrap);
-            fullScreenBtn.className = className.fullScreenOff;
+            fullScreenBtn.className = icon;
+            fullScreenBtn.setAttribute('aria-label', label);
+            fullScreenBtn._tippy?.setContent(label);
         }
     };
+    videoWrap.addEventListener('fullscreenchange', render);
+    videoWrap.addEventListener('webkitfullscreenchange', render);
     videoMedia.onclick = () => {
         if (isDesktopDevice) fullScreenBtn.click();
     };
@@ -3764,7 +3900,7 @@ function setPeerAudioStatus(peerId, active) {
         peersInfo[peerId]['peerAudio'] = active;
     }
     const peerAudioStatus = document.getElementById(peerId + '_remoteAudioStatus');
-    if (peerAudioStatus) peerAudioStatus.className = active ? className.audioOn : className.audioOff;
+    if (peerAudioStatus) setAudioStatusIcon(peerAudioStatus, active);
 }
 
 function setPeerVideoStatus(peerId, active) {
