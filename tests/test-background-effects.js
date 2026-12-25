@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const sinon = require('sinon');
+const { JSDOM } = require('jsdom');
 
 class TestStream {
     constructor(tracks = []) {
@@ -1024,5 +1025,39 @@ describe('camera background effects', () => {
         effects.stop();
         assert.equal(camera.stop.callCount, 1);
         assert.equal(output.stop.callCount, 1);
+    });
+});
+
+describe('background options', () => {
+    let window;
+    let options;
+    let radio;
+
+    beforeEach(() => {
+        const html = fs.readFileSync(path.join(__dirname, '../frontend/html/client.html'), 'utf8');
+        window = new JSDOM(html).window;
+        const context = vm.createContext({});
+        loadFunctions(context, '../frontend/js/utils.js', ['createRadioSelect']);
+        options = context.createRadioSelect(window.document.getElementById('backgroundEffectSelect'));
+        radio = (value) => window.document.querySelector(`input[name="backgroundEffect"][value="${value}"]`);
+    });
+
+    it('starts off and follows the values set by the app', () => {
+        assert.equal(options.value, 'off');
+        for (const mode of ['blur', 'image', 'off']) {
+            options.value = mode;
+            assert.equal(options.value, mode);
+            assert.equal(radio(mode).checked, true);
+        }
+    });
+
+    it('reports the clicked option, but not while disabled', () => {
+        const picked = [];
+        options.onchange = () => picked.push(options.value);
+        radio('blur').click();
+        options.disabled = true;
+        radio('image').click();
+        assert.deepEqual(picked, ['blur']);
+        assert.equal(options.value, 'blur');
     });
 });

@@ -59,7 +59,7 @@ const audioOutputSource = document.getElementById('audioOutputSource');
 const testSpeakerBtn = document.getElementById('testSpeakerBtn');
 const videoSource = document.getElementById('videoSource');
 const backgroundEffectsSection = document.getElementById('backgroundEffectsSection');
-const backgroundEffectSelect = document.getElementById('backgroundEffectSelect');
+const backgroundEffectSelect = createRadioSelect(document.getElementById('backgroundEffectSelect'));
 const backgroundEffectLoading = document.getElementById('backgroundEffectLoading');
 const backgroundImageInput = document.getElementById('backgroundImageInput');
 const backgroundImageGrid = document.getElementById('backgroundImageGrid');
@@ -1579,9 +1579,11 @@ function handleEvents() {
         changeCamera(e.target.value);
     };
     backgroundEffectsSection.hidden = !BackgroundEffects.supported();
-    backgroundEffectSelect.onchange = () => {
+    backgroundEffectSelect.onchange = async () => {
         updateBackgroundControls();
-        applyCameraBackground();
+        await applyCameraBackground();
+        // The options are disabled while the effect loads, which drops the keyboard focus
+        if (document.activeElement === document.body) backgroundEffectSelect.focus();
     };
     backgroundImageInput.onchange = () => {
         const [file] = backgroundImageInput.files || [];

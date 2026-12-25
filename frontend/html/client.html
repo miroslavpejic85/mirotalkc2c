@@ -337,8 +337,8 @@
                         </select>
                     </div>
                     <div id="backgroundEffectsSection" class="settings-field" hidden>
-                        <label for="backgroundEffectSelect">
-                            Background
+                        <div class="settings-label">
+                            <span id="backgroundEffectLabel">Background</span>
                             <span
                                 id="backgroundEffectLoading"
                                 role="status"
@@ -347,12 +347,26 @@
                             >
                                 <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
                             </span>
-                        </label>
-                        <select id="backgroundEffectSelect">
-                            <option value="off">Off</option>
-                            <option value="blur">Blur</option>
-                            <option value="image">Image</option>
-                        </select>
+                        </div>
+                        <fieldset
+                            id="backgroundEffectSelect"
+                            class="settings-segmented"
+                            role="radiogroup"
+                            aria-labelledby="backgroundEffectLabel"
+                        >
+                            <label>
+                                <input type="radio" name="backgroundEffect" value="off" checked />
+                                <span><i class="fas fa-ban" aria-hidden="true"></i> Off</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="backgroundEffect" value="blur" />
+                                <span><i class="fas fa-droplet" aria-hidden="true"></i> Blur</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="backgroundEffect" value="image" />
+                                <span><i class="fas fa-image" aria-hidden="true"></i> Image</span>
+                            </label>
+                        </fieldset>
                         <div
                             id="backgroundImageGrid"
                             class="camera-bg-grid"

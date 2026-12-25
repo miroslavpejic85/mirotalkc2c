@@ -1834,7 +1834,8 @@ video::-webkit-media-controls {
     margin-bottom: 0;
 }
 
-.settings-field label {
+.settings-field label,
+.settings-label {
     display: block;
     font-size: 0.76rem;
     font-weight: 600;
@@ -1876,6 +1877,73 @@ video::-webkit-media-controls {
     outline: none;
     border-color: var(--accent-color);
     box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/* Few short options in one row (radio buttons) */
+.settings-segmented {
+    display: flex;
+    gap: 3px;
+    min-width: 0;
+    margin: 0;
+    padding: 3px;
+    border: 1px solid var(--panel-border);
+    border-radius: 7px;
+    background: var(--panel-control-bg);
+}
+
+.settings-segmented label {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    color: var(--panel-text-color);
+    cursor: pointer;
+}
+
+.settings-segmented input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.settings-segmented label > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 6px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.settings-segmented label:hover input:enabled:not(:checked) + span {
+    background: var(--panel-control-hover);
+}
+
+.settings-segmented input:checked + span {
+    color: var(--accent-contrast);
+    background: var(--accent-solid);
+}
+
+.settings-segmented input:focus-visible + span {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+.settings-segmented:disabled {
+    opacity: 0.55;
+}
+
+.settings-segmented:disabled label {
+    cursor: not-allowed;
 }
 
 /* Camera background image picker */

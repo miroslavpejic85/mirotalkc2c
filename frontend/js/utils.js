@@ -307,6 +307,36 @@ function selectDevice(select, deviceId) {
 }
 
 /**
+ * Use a fieldset of radio buttons like a select element
+ * @param {HTMLFieldSetElement} fieldset
+ * @returns {object} value, disabled, onchange and focus of the group
+ */
+function createRadioSelect(fieldset) {
+    const radios = Array.from(fieldset.querySelectorAll('input[type="radio"]'));
+    const getChecked = () => radios.find((radio) => radio.checked);
+    return {
+        get value() {
+            return getChecked()?.value ?? '';
+        },
+        set value(value) {
+            radios.forEach((radio) => (radio.checked = radio.value === value));
+        },
+        get disabled() {
+            return fieldset.disabled;
+        },
+        set disabled(disabled) {
+            fieldset.disabled = disabled;
+        },
+        set onchange(handler) {
+            fieldset.onchange = handler;
+        },
+        focus() {
+            getChecked()?.focus();
+        },
+    };
+}
+
+/**
  * Tell the user that a device is busy or broken (not simply missing or denied)
  * @param {string} mediaType 'audio' or 'video'
  * @param {object} err
