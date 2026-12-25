@@ -251,6 +251,18 @@
             ></button>
         </div>
 
+        <div id="callStatus" class="notranslate" hidden>
+            <span id="recordingStatus" class="call-status-item" role="timer" aria-label="Recording time" hidden>
+                <span class="call-status-dot" aria-hidden="true"></span>
+                <span aria-hidden="true">REC</span>
+                <span id="recordingTime">00:00:00</span>
+            </span>
+            <span class="call-status-item" role="timer" aria-label="Session time">
+                <i class="fas fa-clock" aria-hidden="true"></i>
+                <span id="sessionTime">00:00:00</span>
+            </span>
+        </div>
+
         <div id="fileStreamBar" role="region" aria-label="Shared file playback" hidden>
             <i id="fileStreamIcon" class="fas fa-film" aria-hidden="true"></i>
             <span id="fileStreamName" class="notranslate"></span>
@@ -429,18 +441,6 @@
                             ><i class="fas fa-smile"></i> Convert emoticons to emoji</label
                         >
                         <input id="switchConvertEmoticons" class="toggle" type="checkbox" />
-                    </div>
-                </div>
-
-                <div class="settings-section">
-                    <div class="settings-section-title"><i class="fas fa-info-circle"></i> Session</div>
-                    <div id="recordingDiv" class="settings-info-row">
-                        <label id="recordingLabel">🔴 Recording</label>
-                        <span id="recordingTime">0s</span>
-                    </div>
-                    <div class="settings-info-row">
-                        <label><i class="fas fa-clock"></i> Session time</label>
-                        <span class="notranslate" id="sessionTime">0s</span>
                     </div>
                 </div>
             </div>

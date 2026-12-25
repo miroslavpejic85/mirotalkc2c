@@ -922,6 +922,106 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
+/* Session and recording time, bottom left of the call */
+#callStatus {
+    --call-status-bottom: 8px;
+    position: fixed;
+    z-index: 6;
+    left: max(10px, env(safe-area-inset-left));
+    bottom: max(var(--call-status-bottom), env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.call-status-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    border: 1px solid var(--video-chip-border);
+    border-radius: 8px;
+    color: var(--video-chip-text);
+    background: var(--video-chip-bg);
+    box-shadow: var(--video-chip-shadow);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+#callStatus[hidden],
+.call-status-item[hidden] {
+    display: none;
+}
+
+.call-status-item i {
+    font-size: 0.72rem;
+    opacity: 0.7;
+}
+
+.call-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--danger-color);
+    animation: callStatusPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes callStatusPulse {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+/* Auto-hiding buttons: stay above the bar where it is wide enough to reach the bottom left corner */
+@media (max-width: 1180px) {
+    #callStatus {
+        --call-status-bottom: 88px;
+    }
+}
+
+body.side-panel-open #callStatus {
+    --call-status-bottom: 88px;
+}
+
+/* Pinned buttons: sit in the corner of the video, above the reserved bar */
+body.buttons-bar-reserved #callStatus {
+    --call-status-bottom: calc(var(--buttons-bar-reserve, 0px) + 8px);
+}
+
+/* Narrow screens: stacked, and the peer name on the same line leaves room for it */
+@media (max-width: 720px) {
+    #callStatus {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .remoteVideoWrap .remoteVideoFooter {
+        max-width: calc(100% - 170px);
+    }
+}
+
+/* Alone again: the share card takes the bottom left corner, so move under the waiting status */
+#callStatus.is-waiting {
+    top: calc(max(20px, env(safe-area-inset-top)) + 68px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    flex-direction: row;
+    justify-content: center;
+}
+
+@media (min-width: 769px) {
+    body.side-panel-open #callStatus.is-waiting {
+        right: var(--settings-width);
+    }
+}
+
 /* Playback controls of a shared video/audio file */
 #fileStreamBar {
     position: fixed;
@@ -1925,45 +2025,6 @@ video::-webkit-media-controls {
     font-size: 0.76rem;
 }
 
-/* Info rows (recording, session time) */
-.settings-info-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 42px;
-    padding: 5px 0;
-}
-
-.settings-info-row + .settings-info-row {
-    border-top: 1px solid var(--panel-divider);
-}
-
-.settings-info-row label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--panel-text-color);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.settings-info-row label i {
-    font-size: 0.8rem;
-    opacity: 0.6;
-    width: 16px;
-    text-align: center;
-}
-
-.settings-info-row span {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--panel-text-muted);
-    display: inline;
-    width: auto;
-    justify-content: flex-end;
-}
-
-/* Settings: full screen on mobile */
 @media (max-width: 768px) {
     #settings {
         width: 100%;
@@ -2542,7 +2603,7 @@ z-index:
     ------------------
     4 myVideoContainer
     5 remoteVideoContainer
-    6 main buttons
+    6 main buttons, session/recording time
     7 settings
     8 chat
     ------------------

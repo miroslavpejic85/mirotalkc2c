@@ -1,9 +1,9 @@
 'use strict';
 
 class Recording {
-    constructor(stream, recordingLabel, recordingTime, recordingBtn, videoSelect = null, audioSelect = null) {
+    constructor(stream, recordingStatus, recordingTime, recordingBtn, videoSelect = null, audioSelect = null) {
         this._stream = stream;
-        this._recordingLabel = recordingLabel;
+        this._recordingStatus = recordingStatus;
         this._recordingBtn = recordingBtn;
         this._videoSelect = videoSelect;
         this._audioSelect = audioSelect;
@@ -59,6 +59,7 @@ class Recording {
     handleElements() {
         if (this._audioSelect) elemDisable(this._audioSelect, this._recordingStream);
         if (this._videoSelect) elemDisable(this._videoSelect, this._recordingStream);
+        this._recordingStatus.hidden = !this._recordingStream;
         this._recordingBtn.classList.toggle('red');
         setButtonLabel(this._recordingBtn, this._recordingStream ? 'Stop recording' : 'Start recording');
     }
@@ -98,7 +99,7 @@ class Recording {
                 `<div style="text-align: left;">
 					🔴 &nbsp; Recording info
 					<ul>
-                        <li>Time: ${this._recordingTime.innerText}</li>
+                        <li>Time: ${this._recordingTime.textContent}</li>
 						<li>File: ${recFileName}</li>
 						<li>Size: ${blobFileSize}</li>
 					</ul>
@@ -122,8 +123,6 @@ class Recording {
                     this._recStartTs = null;
                 }
             };
-
-            this._recordingTime.innerText = '0s';
 
             (async () => {
                 const finalBlob = await fixWebmDuration(rawBlob);

@@ -575,12 +575,21 @@ function toggleClassElements(className, displayState, mode = 'block') {
     }
 }
 
+// Called on every peer join: the session keeps a single timer, also when someone leaves and rejoins
 function startSessionTime() {
-    let sessionElapsedTime = 0;
-    setInterval(function printTime() {
-        sessionElapsedTime++;
-        sessionTime.innerText = secondsToHms(sessionElapsedTime);
-    }, 1000);
+    if (sessionTimer) return;
+    sessionTimer = startElapsedTimer(sessionTime);
+    callStatus.hidden = false;
+}
+
+// Measured from the start time: background tabs throttle the interval, so counting ticks would fall behind
+function startElapsedTimer(element) {
+    const startedAt = performance.now();
+    const printTime = () => {
+        element.textContent = secondsToHms((performance.now() - startedAt) / 1000);
+    };
+    printTime();
+    return setInterval(printTime, 1000);
 }
 
 function secondsToHms(d) {
@@ -588,10 +597,7 @@ function secondsToHms(d) {
     let h = Math.floor(d / 3600);
     let m = Math.floor((d % 3600) / 60);
     let s = Math.floor((d % 3600) % 60);
-    let hDisplay = h > 0 ? h + 'h' : '';
-    let mDisplay = m > 0 ? m + 'm' : '';
-    let sDisplay = s > 0 ? s + 's' : '';
-    return hDisplay + ' ' + mDisplay + ' ' + sDisplay;
+    return [h, m, s].map((value) => String(value).padStart(2, '0')).join(':');
 }
 
 function getTime(seconds = true) {

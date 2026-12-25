@@ -90,6 +90,7 @@ const switchNoiseSuppression = document.getElementById('switchNoiseSuppression')
 const switchMaxVideoQuality = document.getElementById('switchMaxVideoQuality');
 const switchKeepAspectRatio = document.getElementById('switchKeepAspectRatio');
 const switchPushToTalk = document.getElementById('switchPushToTalk');
+const callStatus = document.getElementById('callStatus');
 const sessionTime = document.getElementById('sessionTime');
 const chat = document.getElementById('chat');
 const chatOpenBtn = document.getElementById('chatOpenBtn');
@@ -104,7 +105,7 @@ const chatSendBtn = document.getElementById('chatSendBtn');
 const chatFileBtn = document.getElementById('chatFileBtn');
 const chatFileInput = document.getElementById('chatFileInput');
 const chatEmoji = document.getElementById('chatEmoji');
-const recordingLabel = document.getElementById('recordingLabel');
+const recordingStatus = document.getElementById('recordingStatus');
 const recordingBtn = document.getElementById('recordingBtn');
 const recordingTime = document.getElementById('recordingTime');
 
@@ -278,6 +279,7 @@ let signalingSocket;
 let recording = null;
 let audioRecorder = null;
 let recordingTimer = null;
+let sessionTimer = null;
 let roomPeersCount = 0;
 let peersInfo = {};
 let peerDevice = {};
@@ -581,6 +583,7 @@ function handleAddPeer(config) {
 
     if (thereIsPeerConnections()) {
         elemDisplay(waitingDivContainer, false);
+        callStatus.classList.remove('is-waiting');
         if (window.myVideoWrap) window.myVideoWrap.classList.remove('waitingFullScreen');
     }
     if (chatInput.value !== '') {
@@ -807,6 +810,7 @@ function handleRemovePeer(config) {
 
     if (!thereIsPeerConnections()) {
         elemDisplay(waitingDivContainer, true);
+        callStatus.classList.add('is-waiting');
         elemDisplay(buttonsBar, false);
         elemDisplay(settings, false);
         elemDisplay(chat, false);
@@ -4002,7 +4006,7 @@ function startRecording() {
 
             recording = new Recording(
                 recordingStream,
-                recordingLabel,
+                recordingStatus,
                 recordingTime,
                 recordingBtn,
                 videoSource,
@@ -4115,13 +4119,8 @@ function saveRecording() {
 }
 
 function startRecordingTimer() {
-    let recElapsedTime = 0;
-    recordingTimer = setInterval(function printTime() {
-        if (recording.isStreamRecording()) {
-            recElapsedTime++;
-            recordingTime.innerText = secondsToHms(recElapsedTime);
-        }
-    }, 1000);
+    stopRecordingTimer();
+    recordingTimer = startElapsedTimer(recordingTime);
 }
 
 function stopRecordingTimer() {
