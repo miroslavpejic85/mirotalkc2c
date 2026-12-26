@@ -2235,6 +2235,10 @@ video::-webkit-media-controls {
     color: var(--panel-text-color) !important;
 }
 
+.leave-popup {
+    --animate-duration: 0.15s;
+}
+
 .leave-popup .swal2-image {
     margin: 0.5rem auto 1rem;
 }

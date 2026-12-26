@@ -3029,14 +3029,12 @@ function endCall() {
 
 function giveMeFeedback() {
     Swal.fire({
-        allowOutsideClick: false,
-        allowEscapeKey: false,
         showDenyButton: true,
         showCancelButton: true,
         focusDeny: true,
         background: swal.background,
         imageUrl: image.feedback,
-        imageHeight: 140,
+        imageHeight: 72,
         position: 'center',
         title: 'Leave the meeting?',
         text: 'You can optionally rate your MiroTalk experience before you go.',
@@ -3044,8 +3042,8 @@ function giveMeFeedback() {
         denyButtonText: 'Leave without rating',
         cancelButtonText: 'Stay in meeting',
         customClass: { popup: 'leave-popup', actions: 'leave-actions' },
-        showClass: { popup: 'animate__animated animate__zoomIn animate__faster' },
-        hideClass: { popup: 'animate__animated animate__zoomOut animate__faster' },
+        showClass: { popup: 'animate__animated animate__fadeIn' },
+        hideClass: { popup: 'animate__animated animate__fadeOut' },
     }).then((result) => {
         if (result.isConfirmed) {
             redirectToSurvey();
