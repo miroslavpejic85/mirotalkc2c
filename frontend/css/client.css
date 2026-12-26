@@ -1227,7 +1227,7 @@ body.buttons-bar-reserved #callStatus {
     transition: width 0.18s ease;
 }
 
-/* Pinned buttons: the video sits above the buttons bar (--buttons-bar-reserve is set in client.js) */
+/* The video sits above the buttons bar (--buttons-bar-reserve is set in client.js) */
 body.buttons-bar-reserved .remoteVideoWrap {
     height: calc(100vh - var(--buttons-bar-reserve, 0px));
     height: calc(100dvh - var(--buttons-bar-reserve, 0px));
@@ -1685,6 +1685,11 @@ video::-webkit-media-controls {
     font-size: 0.85rem;
 }
 
+.settings-header-buttons {
+    display: flex;
+    gap: 6px;
+}
+
 #settings .settings-header button {
     display: inline-flex;
     align-items: center;
@@ -1705,11 +1710,15 @@ video::-webkit-media-controls {
 }
 
 #settings .settings-header button:hover {
+    background: var(--panel-control-hover);
+    transform: none;
+    box-shadow: none;
+}
+
+#settings .settings-header #settingsCloseBtn:hover {
     background: var(--danger-color);
     border-color: var(--danger-color);
     color: #ffffff;
-    transform: none;
-    box-shadow: none;
 }
 
 /* Sections */

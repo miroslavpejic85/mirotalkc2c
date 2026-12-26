@@ -291,7 +291,20 @@
         <div id="settings" role="region" aria-label="Settings">
             <div class="settings-header">
                 <span class="settings-title"><i class="fas fa-sliders"></i> Settings</span>
-                <button id="settingsCloseBtn" class="fas fa-times" type="button" aria-label="Close settings"></button>
+                <div class="settings-header-buttons">
+                    <button
+                        id="themeToggleBtn"
+                        class="fas fa-sun"
+                        type="button"
+                        aria-label="Switch to light theme"
+                    ></button>
+                    <button
+                        id="settingsCloseBtn"
+                        class="fas fa-times"
+                        type="button"
+                        aria-label="Close settings"
+                    ></button>
+                </div>
             </div>
 
             <div class="settings-content">
@@ -427,18 +440,6 @@
                     <div class="settings-section-title"><i class="fa-solid fa-language"></i> Language</div>
                     <div class="settings-field">
                         <div id="google_translate_element"></div>
-                    </div>
-                </div>
-
-                <div class="settings-section">
-                    <div class="settings-section-title"><i class="fas fa-gear"></i> General</div>
-                    <div class="settings-toggle-row">
-                        <label for="switchButtonsBarPinned"><i class="fas fa-eye"></i> Keep main buttons visible</label>
-                        <input id="switchButtonsBarPinned" class="toggle" type="checkbox" />
-                    </div>
-                    <div class="settings-toggle-row">
-                        <label for="switchLightTheme"><i class="fas fa-sun"></i> Light theme</label>
-                        <input id="switchLightTheme" class="toggle" type="checkbox" />
                     </div>
                 </div>
             </div>

@@ -550,54 +550,6 @@ function initShareCard() {
     byId('shareCardQrToggle').onclick = toggleShareCardQr;
 }
 
-function handleBodyEvents() {
-    checkElements();
-    const waitingBar = document.getElementById('waitingOverlayBottom');
-    const revealButtons = () => {
-        const isWaiting = waitingDivContainer.style.display !== 'none' && waitingDivContainer.style.display !== '';
-        if (isWaiting && waitingBar.style.display === 'none') {
-            elemDisplay(waitingBar, true, 'flex');
-            animateCSS(waitingBar, 'fadeInUp');
-            syncButtonsBarReserve();
-        } else if (buttonsBar.style.display === 'none' && !isWaiting) {
-            toggleClassElements('videoHeader', true, 'flex');
-            elemDisplay(buttonsBar, true, 'flex');
-            animateCSS(buttonsBar, 'fadeInUp');
-            syncButtonsBarReserve();
-        }
-    };
-    document.body.onmousemove = revealButtons;
-    document.body.addEventListener('pointerdown', revealButtons);
-}
-
-// The buttons stay visible by default on every device; users can override this in settings
-function isButtonsBarPinned() {
-    return localStorageConfig?.video?.settings?.buttons_bar_pinned ?? true;
-}
-
-function checkElements() {
-    const isVideoMenuOpen = !!document.querySelector('.videoMenu:not([hidden])');
-    if (!isButtonsBarPinned() && !isVideoMenuOpen) {
-        const waitingBar = document.getElementById('waitingOverlayBottom');
-        const isWaiting = waitingDivContainer.style.display !== 'none' && waitingDivContainer.style.display !== '';
-        const bar = isWaiting ? waitingBar : buttonsBar;
-        if (bar && getComputedStyle(bar).display !== 'none') {
-            if (!isWaiting) toggleClassElements('videoHeader', false);
-            animateCSS(bar, 'fadeOutDown').then(() => {
-                elemDisplay(bar, false);
-            });
-        }
-    }
-    setTimeout(checkElements, 20000);
-}
-
-function toggleClassElements(className, displayState, mode = 'block') {
-    const elements = document.getElementsByClassName(className);
-    for (let i = 0; i < elements.length; i++) {
-        elemDisplay(elements[i], displayState, mode);
-    }
-}
-
 // Called on every peer join: the session keeps a single timer, also when someone leaves and rejoins
 function startSessionTime() {
     if (sessionTimer) return;

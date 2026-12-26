@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.60
+ * @version 1.5.65
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -49,6 +49,7 @@ const settingsBtn = document.getElementById('settingsBtn');
 const screenShareBtn = document.getElementById('screenShareBtn');
 const leaveBtn = document.getElementById('leaveBtn');
 const settings = document.getElementById('settings');
+const themeToggleBtn = document.getElementById('themeToggleBtn');
 const settingsCloseBtn = document.getElementById('settingsCloseBtn');
 const settingsVideoPreview = document.getElementById('settingsVideoPreview');
 const settingsVideoPreviewVideo = document.getElementById('settingsVideoPreviewVideo');
@@ -83,8 +84,6 @@ const videoFpsSelect = document.getElementById('videoFpsSelect');
 const maxVideoQualityDiv = document.getElementById('maxVideoQualityDiv');
 const pushToTalkDiv = document.getElementById('pushToTalkDiv');
 const noiseSuppressionDiv = document.getElementById('noiseSuppressionDiv');
-const switchButtonsBarPinned = document.getElementById('switchButtonsBarPinned');
-const switchLightTheme = document.getElementById('switchLightTheme');
 const switchNoiseSuppression = document.getElementById('switchNoiseSuppression');
 const switchMaxVideoQuality = document.getElementById('switchMaxVideoQuality');
 const switchPushToTalk = document.getElementById('switchPushToTalk');
@@ -284,6 +283,7 @@ const tooltips = [
     {
         position: 'bottom',
         elements: [
+            themeToggleBtn,
             settingsCloseBtn,
             chatSaveBtn,
             chatCleanBtn,
@@ -305,12 +305,11 @@ document.addEventListener('DOMContentLoaded', function () {
     initClient();
     handleChatEmojiPicker();
     handleChatFileSharing();
-    handleBodyEvents();
     observeSidePanels();
     observeButtonsBarReserve();
 });
 
-// While the buttons are pinned, keep the video above the buttons bar (in room and while waiting) instead of under it
+// Keep the video above the buttons bar (in room and while waiting) instead of under it
 function syncButtonsBarReserve() {
     const waitingBar = document.getElementById('waitingOverlayBottom');
     const bars = [
@@ -328,7 +327,7 @@ function syncButtonsBarReserve() {
         },
     ].filter(({ el }) => el);
     bars.forEach(({ el, prop, className, offset }) => {
-        const barHeight = isButtonsBarPinned() ? el.offsetHeight : 0;
+        const barHeight = el.offsetHeight; // 0 while hidden
         const next = barHeight ? Math.ceil(barHeight + offset(el) + 6) : 0;
         const value = `${next}px`;
         if (document.documentElement.style.getPropertyValue(prop) !== value) {
@@ -1601,38 +1600,12 @@ function handleEvents() {
     videoFpsSelect.onchange = (e) => {
         refreshVideoConstraints();
     };
-    switchLightTheme.checked = document.documentElement.dataset.theme === 'light';
-    switchLightTheme.onchange = (e) => {
-        const theme = e.currentTarget.checked ? 'light' : 'dark';
+    updateThemeToggle();
+    themeToggleBtn.onclick = () => {
+        const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = theme;
         window.localStorage.setItem('home-theme', theme);
-        playSound('switch');
-    };
-    switchButtonsBarPinned.onchange = (e) => {
-        localStorageConfig.video.settings.buttons_bar_pinned = e.currentTarget.checked;
-        saveLocalStorageConfig();
-        const waitingBar = document.getElementById('waitingOverlayBottom');
-        const isWaiting = waitingDivContainer.style.display !== 'none' && waitingDivContainer.style.display !== '';
-        if (isButtonsBarPinned()) {
-            if (isWaiting && waitingBar.style.display === 'none') {
-                elemDisplay(waitingBar, true, 'flex');
-                animateCSS(waitingBar, 'fadeInUp');
-            } else if (buttonsBar.style.display === 'none' && !isWaiting) {
-                toggleClassElements('videoHeader', true, 'flex');
-                elemDisplay(buttonsBar, true, 'flex');
-                animateCSS(buttonsBar, 'fadeInUp');
-            }
-        } else if (isWaiting && waitingBar.style.display !== 'none') {
-            animateCSS(waitingBar, 'fadeOutDown').then(() => {
-                elemDisplay(waitingBar, false);
-            });
-        } else if (buttonsBar.style.display !== 'none' && buttonsBar.style.display !== '') {
-            toggleClassElements('videoHeader', false);
-            animateCSS(buttonsBar, 'fadeOutDown').then(() => {
-                elemDisplay(buttonsBar, false);
-            });
-        }
-        syncButtonsBarReserve();
+        updateThemeToggle();
         playSound('switch');
     };
     //switchMaxVideoQuality.checked = localStorageConfig.video.settings.best_quality;
@@ -1787,6 +1760,13 @@ function toggleSidePanel(panel, mode = 'block') {
 
 function toggleSettings() {
     toggleSidePanel(settings);
+}
+
+// Like on the home page, the icon and label show the theme the button switches to
+function updateThemeToggle() {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    themeToggleBtn.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+    setButtonLabel(themeToggleBtn, isDark ? 'Switch to light theme' : 'Switch to dark theme');
 }
 
 // Mirror my own video (with background effects) above the camera select when settings covers the screen
@@ -3031,7 +3011,6 @@ function loadLocalStorageConfig() {
         audioOutputSource.selectedIndex = localStorageConfig?.speaker?.devices?.select?.index ?? 0;
     }
     switchNoiseSuppression.checked = localStorageConfig?.audio?.settings?.noise_suppression ?? false;
-    switchButtonsBarPinned.checked = isButtonsBarPinned();
     switchMaxVideoQuality.checked = localStorageConfig.video.settings.best_quality;
     screenCameraSelect.value = getScreenCameraPosition();
     if (localStorageConfig.video.init.hide) initHideMeBtn.click();
