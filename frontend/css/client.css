@@ -2275,11 +2275,11 @@ video::-webkit-media-controls {
     color: var(--panel-text-color) !important;
 }
 
-/* Leaving matches the red leave button in the call bar */
+/* Leaving is the main action here, filled like in the other dialogs */
 .leave-popup .leave-actions .swal2-deny {
     border-color: transparent;
-    background: var(--danger-color) !important;
-    color: #ffffff !important;
+    background: var(--accent-solid) !important;
+    color: var(--accent-contrast) !important;
 }
 
 .swal2-container {
