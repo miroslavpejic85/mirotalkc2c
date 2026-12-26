@@ -408,6 +408,23 @@ describe('screen sharing with the camera bubble', () => {
         assert.equal(context.isScreenStreaming, true);
     });
 
+    it('tells peers the video is on when sharing starts with the camera off', () => {
+        const statuses = [];
+        context.isVideoStreaming = false;
+        context.thisPeerId = 'me';
+        context.emitPeerStatus = (element, active) => statuses.push([element, active]);
+        loadFunctions(context, ['setLocalScreenStatus']);
+        context.setLocalScreenStatus(true);
+        assert.deepEqual(statuses, [
+            ['screen', true],
+            ['video', true],
+        ]);
+        assert.equal(context.isVideoStreaming, true);
+        statuses.length = 0;
+        context.setLocalScreenStatus(false);
+        assert.deepEqual(statuses, [['screen', false]]);
+    });
+
     it('releases the screen and camera when returning to the camera', async () => {
         await context.toggleScreenSharing();
         const composer = composers[0];

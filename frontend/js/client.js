@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.53
+ * @version 1.5.60
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -87,7 +87,6 @@ const switchButtonsBarPinned = document.getElementById('switchButtonsBarPinned')
 const switchLightTheme = document.getElementById('switchLightTheme');
 const switchNoiseSuppression = document.getElementById('switchNoiseSuppression');
 const switchMaxVideoQuality = document.getElementById('switchMaxVideoQuality');
-const switchKeepAspectRatio = document.getElementById('switchKeepAspectRatio');
 const switchPushToTalk = document.getElementById('switchPushToTalk');
 const callStatus = document.getElementById('callStatus');
 const sessionTime = document.getElementById('sessionTime');
@@ -1098,7 +1097,7 @@ function setLocalMedia(stream) {
     if (hasVideo) {
         myLocalMedia = createVideoElement('myVideo', stream, true);
         myLocalMedia.className = isScreenStreaming ? '' : 'mirror';
-        myLocalMedia.style.objectFit = localStorageConfig.video.settings.aspect_ratio ? 'contain' : 'cover';
+        myLocalMedia.style.objectFit = isScreenStreaming ? 'contain' : '';
         myLocalMedia.style.display = 'block';
         myVideoAvatarImage.style.display = 'none';
         const myVideoSpinner = createVideoSpinner();
@@ -1650,13 +1649,6 @@ function handleEvents() {
                 6000
             );
         }
-        playSound('switch');
-    };
-    //switchKeepAspectRatio.checked = localStorageConfig.video.settings.aspect_ratio;
-    switchKeepAspectRatio.onchange = (e) => {
-        localStorageConfig.video.settings.aspect_ratio = e.currentTarget.checked;
-        saveLocalStorageConfig();
-        changeAspectRatio(localStorageConfig.video.settings.aspect_ratio);
         playSound('switch');
     };
     if (isMobileDevice) {
@@ -2234,8 +2226,7 @@ async function toggleScreenSharing() {
             // UI updates...
             if (window.myVideo) {
                 window.myVideo.className = isScreenStreaming ? '' : 'mirror';
-                window.myVideo.style.objectFit =
-                    isScreenStreaming || localStorageConfig.video.settings.aspect_ratio ? 'contain' : 'cover';
+                window.myVideo.style.objectFit = isScreenStreaming ? 'contain' : '';
             }
             setShareButtons(isScreenStreaming);
 
@@ -3042,7 +3033,6 @@ function loadLocalStorageConfig() {
     switchNoiseSuppression.checked = localStorageConfig?.audio?.settings?.noise_suppression ?? false;
     switchButtonsBarPinned.checked = isButtonsBarPinned();
     switchMaxVideoQuality.checked = localStorageConfig.video.settings.best_quality;
-    switchKeepAspectRatio.checked = localStorageConfig.video.settings.aspect_ratio;
     screenCameraSelect.value = getScreenCameraPosition();
     if (localStorageConfig.video.init.hide) initHideMeBtn.click();
     if (
@@ -3126,6 +3116,11 @@ function setLocalScreenStatus(active = false, e = false) {
     isScreenStreaming = active;
     setVideoButtons(active, e);
     emitPeerStatus('screen', active);
+    if (active) {
+        // Sharing with the camera off still sends video: peers joining later must not show the avatar
+        isVideoStreaming = true;
+        emitPeerStatus('video', true);
+    }
 }
 
 function setAudioButtons(active, e = false) {
@@ -3922,7 +3917,7 @@ function setPeerVideoStatus(peerId, active) {
     if (peersInfo[peerId]) {
         peersInfo[peerId]['peerVideo'] = active;
     }
-    updatePeerMediaDisplay(peerId, active, 'video');
+    updatePeerMediaDisplay(peerId, active);
 }
 
 function setPeerScreenStatus(peerId, active) {
@@ -3930,10 +3925,10 @@ function setPeerScreenStatus(peerId, active) {
     if (peersInfo[peerId]) {
         peersInfo[peerId]['peerScreen'] = active;
     }
-    updatePeerMediaDisplay(peerId, active, 'screen');
+    updatePeerMediaDisplay(peerId, active);
 }
 
-function updatePeerMediaDisplay(peerId, active, type) {
+function updatePeerMediaDisplay(peerId, active) {
     const peerVideo = document.getElementById(peerId + '_remoteVideo');
     const peerVideoAvatarImage = document.getElementById(peerId + '_remoteVideoAvatar');
     if (peerVideoAvatarImage) elemDisplay(peerVideoAvatarImage, !active);
@@ -3942,11 +3937,7 @@ function updatePeerMediaDisplay(peerId, active, type) {
             .getElementById(peerId + '_remoteVideoWrap')
             ?.querySelector('.video-spinner')
             ?.remove();
-    if (peerVideo) {
-        peerVideo.style.display = active ? 'block' : 'none';
-        peerVideo.style.objectFit =
-            type === 'screen' ? 'contain' : localStorageConfig.video.settings.aspect_ratio ? 'contain' : 'cover';
-    }
+    if (peerVideo) peerVideo.style.display = active ? 'block' : 'none';
 }
 
 // =====================================================

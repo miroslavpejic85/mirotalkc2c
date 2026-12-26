@@ -412,13 +412,6 @@ function setButtonLabel(element, label) {
     element._tippy?.setContent(label);
 }
 
-function changeAspectRatio(aspectRatio) {
-    const videoElements = document.querySelectorAll('video');
-    videoElements.forEach((video) => {
-        video.style.objectFit = aspectRatio ? 'contain' : 'cover';
-    });
-}
-
 function isFullScreen() {
     const elementFullScreen =
         document.fullscreenElement ||

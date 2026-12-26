@@ -1220,6 +1220,7 @@ body.buttons-bar-reserved #callStatus {
     z-index: 4;
     width: 100vw;
     height: 100vh;
+    height: 100dvh; /* Not under the mobile browser bars */
     float: left;
     background: var(--video-stage-bg);
     overflow: hidden;
@@ -1579,8 +1580,19 @@ video {
     height: 100%;
     border-radius: var(--border-radius);
     background: var(--video-stage-bg);
-    object-fit: cover;
+    /* Never crop: phones and desktops see each other's cameras and screens entirely */
+    object-fit: contain;
     cursor: pointer;
+}
+
+/* The small self-view fills its tile (client.js sets contain while sharing) */
+.myVideoWrap video {
+    object-fit: cover;
+}
+
+.myVideoWrap.focusMode video,
+.myVideoWrap:fullscreen video {
+    object-fit: contain;
 }
 
 video:hover {
