@@ -214,6 +214,7 @@ describe('camera background integration', () => {
             getScreenWithMic: async () => new TestStream([makeTrack('video', 'screen'), audio]),
             getBestUserMedia: async () => new TestStream([makeTrack('video', 'returned-camera'), audio]),
             getVideoConstraints: () => ({ frameRate: 30 }),
+            limitVideoQualityToCamera() {},
             getAudioConstraints: () => ({}),
             activeVideoDeviceId: null,
             activeAudioDeviceId: null,

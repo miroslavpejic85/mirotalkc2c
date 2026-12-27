@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.67
+ * @version 1.5.68
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -1926,6 +1926,7 @@ function handleBackgroundError(processor, error) {
 
 async function prepareCameraBackground(stream) {
     const track = stream.getVideoTracks()[0];
+    if (track) limitVideoQualityToCamera(track);
     const mode = getBackgroundMode();
     if (!track || mode === 'off' || !BackgroundEffects.supported()) return stream;
     backgroundEffectsBusy = true;
@@ -2591,6 +2592,52 @@ async function playTestSound() {
     }
 }
 
+function getQualityDimensions() {
+    return {
+        default: { width: 1280, height: 720 },
+        qvga: { width: 320, height: 240 },
+        vga: { width: 640, height: 480 },
+        hd: { width: 1280, height: 720 },
+        fhd: { width: 1920, height: 1080 },
+        '2k': { width: 2560, height: 1440 },
+        '4k': { width: 3840, height: 2160 },
+        '6k': { width: 6144, height: 3456 },
+        '8k': { width: 7680, height: 4320 },
+    };
+}
+
+/**
+ * Offer only the video qualities the camera supports (all of them when the browser can't tell)
+ * @param {MediaStreamTrack} videoTrack raw camera track
+ */
+function limitVideoQualityToCamera(videoTrack) {
+    const { width, height } = videoTrack.getCapabilities?.() || {};
+    // Width and height can be swapped on mobile: compare the long and the short side
+    const maxSides = [width?.max || Infinity, height?.max || Infinity];
+    const maxLong = Math.max(...maxSides);
+    const maxShort = Math.min(...maxSides);
+    const qualityDimensions = getQualityDimensions();
+
+    for (const option of videoQualitySelect.options) {
+        const { width, height } = qualityDimensions[option.value];
+        const unsupported =
+            option.value !== 'default' && (Math.max(width, height) > maxLong || Math.min(width, height) > maxShort);
+        option.hidden = unsupported;
+        option.disabled = unsupported; // Safari still lists hidden options
+    }
+
+    if (!isSelectedQualityUnsupported()) return;
+
+    resetVideoConstraints();
+    videoTrack
+        .applyConstraints(getVideoConstraints())
+        .catch((err) => console.warn('Unable to apply the default video quality', err));
+}
+
+function isSelectedQualityUnsupported() {
+    return !!videoQualitySelect.options[videoQualitySelect.selectedIndex]?.disabled;
+}
+
 function getVideoConstraints(deviceId = false) {
     let videoConstraints = true;
 
@@ -2608,26 +2655,13 @@ function getVideoConstraints(deviceId = false) {
         const videoQuality = videoQualitySelect.value;
         const videoFrameRate = videoFpsSelect.value === 'default' ? 30 : parseInt(videoFpsSelect.value, 10);
 
-        // Define base quality dimensions
-        const qualityDimensions = {
-            default: { width: 1280, height: 720 },
-            qvga: { width: 320, height: 240 },
-            vga: { width: 640, height: 480 },
-            hd: { width: 1280, height: 720 },
-            fhd: { width: 1920, height: 1080 },
-            '2k': { width: 2560, height: 1440 },
-            '4k': { width: 3840, height: 2160 },
-            '6k': { width: 6144, height: 3456 },
-            '8k': { width: 7680, height: 4320 },
-        };
-
         // Helper function to create constraint type based on browser
         const createConstraintType = (value) => ({
             [isFirefox || isSafari || videoQuality === 'default' ? 'ideal' : 'exact']: value,
         });
 
         // Build video constraints from dimensions
-        const dimensions = qualityDimensions[videoQuality];
+        const dimensions = getQualityDimensions()[videoQuality];
         if (dimensions) {
             videoConstraints = {
                 width: createConstraintType(dimensions.width),
@@ -3006,6 +3040,8 @@ function loadLocalStorageConfig() {
     videoSource.selectedIndex = localStorageConfig.video.devices.select.index;
     videoQualitySelect.selectedIndex = localStorageConfig.video.settings.quality_index;
     videoFpsSelect.selectedIndex = localStorageConfig.video.settings.fps_index;
+    // Saved with another camera
+    if (isSelectedQualityUnsupported()) resetVideoConstraints();
     audioSource.selectedIndex = localStorageConfig.audio.devices.select.index;
     if (isAudioOutputSupported() && audioOutputSource.options.length > 0 && !audioOutputSource.disabled) {
         audioOutputSource.selectedIndex = localStorageConfig?.speaker?.devices?.select?.index ?? 0;
@@ -3132,8 +3168,8 @@ function setVideoButtons(active, e = false) {
 }
 
 function resetVideoConstraints() {
-    videoQualitySelect.selectedIndex = 0;
-    videoFpsSelect.selectedIndex = 0;
+    videoQualitySelect.selectedIndex = videoQualitySelectedIndex = 0;
+    videoFpsSelect.selectedIndex = videoFpsSelectedIndex = 0;
     localStorageConfig.video.settings.quality_index = 0;
     localStorageConfig.video.settings.fps_index = 0;
     saveLocalStorageConfig();

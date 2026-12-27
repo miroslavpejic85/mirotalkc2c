@@ -360,6 +360,7 @@ describe('screen sharing with the camera bubble', () => {
             audioSource: control(),
             getAudioConstraints: (deviceId) => ({ deviceId }),
             getVideoConstraints: (deviceId) => ({ deviceId }),
+            limitVideoQualityToCamera() {},
             getStreamDeviceId: () => undefined,
             selectDevice: () => false,
             getScreenWithMic: async (constraints, micConstraints) => {
