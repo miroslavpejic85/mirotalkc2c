@@ -2216,7 +2216,7 @@ video::-webkit-media-controls {
     margin: 0;
     padding: 0 20px;
     border: 1px solid transparent;
-    border-radius: 999px;
+    border-radius: 10px;
     font-size: 0.88rem;
     font-weight: 700;
     box-shadow: none;
@@ -2257,7 +2257,7 @@ video::-webkit-media-controls {
 .leave-popup .leave-actions .swal2-styled {
     width: 100%;
     min-height: 48px;
-    border-radius: 999px !important;
+    border-radius: 10px !important;
     font-weight: 600;
 }
 
@@ -2275,6 +2275,7 @@ video::-webkit-media-controls {
 
 .leave-popup .leave-actions .swal2-cancel,
 .leave-popup .leave-actions .swal2-confirm {
+    border-color: var(--swal-border);
     background: var(--chat-button-bg) !important;
     color: var(--panel-text-color) !important;
 }
