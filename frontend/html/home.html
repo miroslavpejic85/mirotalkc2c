@@ -166,7 +166,7 @@
                         <form id="joinForm" autocomplete="off" class="join-form">
                             <div class="input-group">
                                 <label for="userNameInput">Your name</label>
-                                <div class="input-container">
+                                <div class="input-container has-actions">
                                     <input
                                         id="userNameInput"
                                         type="text"
@@ -176,15 +176,26 @@
                                         autocomplete="name"
                                         required
                                     />
-                                    <button
-                                        type="button"
-                                        id="randomUserBtn"
-                                        class="input-btn"
-                                        title="Generate a random name"
-                                        aria-label="Generate a random name"
-                                    >
-                                        <i class="fas fa-rotate"></i>
-                                    </button>
+                                    <div class="input-actions">
+                                        <button
+                                            type="button"
+                                            id="clearUserBtn"
+                                            class="input-btn clear-btn"
+                                            title="Clear name"
+                                            aria-label="Clear name"
+                                        >
+                                            <i class="fas fa-xmark"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            id="randomUserBtn"
+                                            class="input-btn"
+                                            title="Generate a random name"
+                                            aria-label="Generate a random name"
+                                        >
+                                            <i class="fas fa-rotate"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 

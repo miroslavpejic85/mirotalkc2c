@@ -189,3 +189,29 @@ describe('home camera/mic preview', () => {
         assert.equal(context.getPreviewDeviceId('audio', devices), 'mic-b');
     });
 });
+
+describe('home name field', () => {
+    it('stays empty when cleared while a random name is still being animated', () => {
+        const timers = new Map();
+        const context = vm.createContext({
+            shuffleTimers: new Map(),
+            setInterval: (callback) => {
+                timers.set(timers.size + 1, callback);
+                return timers.size;
+            },
+            clearInterval: (id) => timers.delete(id),
+            setTimeout() {},
+        });
+        loadFunctions(context, ['getInputValue', 'shuffleText', 'clearInput']);
+        const input = { value: '', dataset: {}, classList: { add() {}, remove() {} }, focus() {} };
+
+        context.shuffleText(input, 'User_123');
+        timers.forEach((tick) => tick());
+        assert.equal(context.getInputValue(input), 'User_123');
+
+        context.clearInput(input);
+        timers.forEach((tick) => tick());
+        assert.equal(input.value, '');
+        assert.equal(context.getInputValue(input), '');
+    });
+});

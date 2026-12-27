@@ -596,12 +596,9 @@ a {
 .input-container.has-actions input {
     padding-right: 96px;
 }
-.input-container > .input-btn,
 .input-actions {
     position: absolute;
     right: 5px;
-}
-.input-actions {
     display: flex;
     gap: 2px;
 }
@@ -619,6 +616,10 @@ a {
     transition:
         color 0.2s ease,
         background 0.2s ease;
+}
+/* Nothing to clear while the field is empty */
+.input-group input:placeholder-shown ~ .input-actions .clear-btn {
+    display: none;
 }
 .input-btn:hover {
     color: var(--accent);

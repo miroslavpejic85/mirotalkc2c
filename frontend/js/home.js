@@ -16,6 +16,7 @@ const userNameIn = document.getElementById('userNameInput');
 const joinForm = document.getElementById('joinForm');
 const randomRoomBtn = document.getElementById('randomRoomBtn');
 const randomUserBtn = document.getElementById('randomUserBtn');
+const clearUserBtn = document.getElementById('clearUserBtn');
 const initAudioBtn = document.getElementById('initAudioBtn');
 const initVideoBtn = document.getElementById('initVideoBtn');
 const themeToggleBtn = document.getElementById('themeToggleBtn');
@@ -126,6 +127,10 @@ async function initHome() {
     randomUserBtn.onclick = () => {
         const finalValue = 'User_' + Math.floor(Math.random() * 1000000);
         shuffleText(userNameIn, finalValue);
+    };
+
+    clearUserBtn.onclick = () => {
+        clearInput(userNameIn);
     };
 
     updateMediaToggle(initAudioBtn, 'audio', localStorageConfig.audio.init.active);
@@ -290,6 +295,16 @@ function shuffleText(input, finalValue, duration = 600) {
         }
     }, interval);
     shuffleTimers.set(input, timer);
+}
+
+// Also stops a running shuffle, which would otherwise fill the field again
+function clearInput(input) {
+    clearInterval(shuffleTimers.get(input));
+    shuffleTimers.delete(input);
+    delete input.dataset.finalValue;
+    input.classList.remove('shuffle-active');
+    input.value = '';
+    input.focus();
 }
 
 function getInviteUrl(room) {
