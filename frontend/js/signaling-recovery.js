@@ -19,6 +19,7 @@ const REJOIN_MAX_ATTEMPTS = 10;
 const ICE_RESTART_MAX_ATTEMPTS = 8;
 const SIGNALING_CHECK_TIMEOUT_MS = 3000;
 const BACK_ONLINE_NOTICE_MS = 3000;
+const FIRST_CONNECTION_NOTICE_MS = 5000; // waiting longer than this for the server is worth a notice
 
 const signalingSessionKey = createSessionKey(); // secret: the server derives from it the same peer id at each connection
 const absentPeers = new Map(); // peerId -> removal timer (null while I am offline too), peers kept without signaling
@@ -32,6 +33,7 @@ let isCheckingSignaling = false;
 let networkChangeTimer = null;
 let connectionNotice = null; // 'offline' | 'online'
 let connectionNoticeTimer = null;
+let firstConnectionTimer = null;
 
 function createSessionKey() {
     const bytes = window.crypto.getRandomValues(new Uint8Array(32));
@@ -319,6 +321,25 @@ function handleNetworkEvents() {
 // =====================================================
 // Connection notice
 // =====================================================
+
+// Before the first connection only the loading screen is visible: say why it takes so long
+function watchFirstConnection() {
+    firstConnectionTimer = setTimeout(() => renderLoading(false), FIRST_CONNECTION_NOTICE_MS);
+}
+
+function endFirstConnection() {
+    clearTimeout(firstConnectionTimer);
+    renderLoading(true);
+}
+
+function renderLoading(isServerReachable) {
+    document.getElementById('loadingTitle').textContent = isServerReachable
+        ? 'Preparing your call'
+        : "Can't reach the server";
+    document.getElementById('loadingMessage').textContent = isServerReachable
+        ? 'Allow camera and microphone access when prompted.'
+        : 'Check your internet connection. Still trying to connect…';
+}
 
 function showOfflineNotice() {
     clearTimeout(connectionNoticeTimer);

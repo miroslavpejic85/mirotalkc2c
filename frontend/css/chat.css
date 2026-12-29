@@ -220,6 +220,60 @@
     filter: brightness(0.94);
 }
 
+/* File being sent or received, replaced by its link once complete */
+.chat .body .file-transfer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 200px;
+    padding: 10px 13px;
+    border: 1px solid var(--chat-border);
+    border-radius: 16px;
+    background: var(--chat-received-bg);
+    color: var(--chat-message-text);
+    font-size: 0.85rem;
+    text-align: left;
+}
+
+.chat .body .file-transfer-name,
+.chat .body .file-link {
+    overflow-wrap: anywhere;
+}
+
+.chat .body .file-transfer progress {
+    width: 100%;
+    height: 8px;
+    accent-color: var(--accent-solid);
+}
+
+.chat .body .file-transfer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+}
+
+.chat .body .file-transfer.failed .file-transfer-footer {
+    color: var(--danger-color);
+    font-weight: 600;
+}
+
+.chat .body .file-transfer button {
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 6px;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.chat .body .file-transfer button:focus-visible {
+    outline: 3px solid var(--accent-glow);
+}
+
 /* Chat Footer */
 .chat .footer {
     position: relative;

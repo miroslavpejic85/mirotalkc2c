@@ -97,7 +97,9 @@ describe('security: client', () => {
         const blobs = [];
         const context = loadFunctions(['handleFileChunk'], {
             Blob,
-            appendFileMessage: (...args) => blobs.push(args.at(-1)),
+            incomingFileMessage: { setProgress() {}, complete: (blob) => blobs.push(blob) },
+            resetIncomingFile() {},
+            playSound() {},
             incomingFileMeta: { peerName: 'eve', fileName: 'a.html', fileSize: 4, fileType: 'text/html' },
             incomingFileBuffer: [],
             incomingFileReceived: 0,

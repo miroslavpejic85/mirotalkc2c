@@ -310,6 +310,22 @@ describe('signaling recovery: client', () => {
         assert.match(context.elements.connectionStatusText.textContent, /call continues/);
     });
 
+    it('says on the loading screen that the server is unreachable, until it answers', () => {
+        const title = () => context.elements.loadingTitle?.textContent;
+        context.watchFirstConnection();
+        clock.tick(4000);
+        assert.equal(title(), undefined);
+        clock.tick(2000);
+        assert.match(title(), /reach the server/);
+        context.endFirstConnection();
+        assert.equal(title(), 'Preparing your call');
+
+        context.watchFirstConnection();
+        context.endFirstConnection();
+        clock.tick(60000);
+        assert.equal(title(), 'Preparing your call');
+    });
+
     it('ends the call when I leave', () => {
         goOffline('io client disconnect');
         assert.equal(context.cleanupPeerConnections.calledOnce, true);

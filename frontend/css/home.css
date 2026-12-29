@@ -605,6 +605,9 @@ a {
 .input-group input::placeholder {
     color: var(--placeholder);
 }
+.input-group input:read-only {
+    color: var(--ink-soft);
+}
 .input-container.has-actions input {
     padding-right: 96px;
 }

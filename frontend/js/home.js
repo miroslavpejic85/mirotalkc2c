@@ -17,6 +17,9 @@ const userNameError = document.getElementById('userNameError');
 const joinForm = document.getElementById('joinForm');
 const joinBtn = document.getElementById('joinBtn');
 const randomRoomBtn = document.getElementById('randomRoomBtn');
+const changeRoomBtn = document.getElementById('changeRoomBtn');
+const joinTitle = document.getElementById('join-title');
+const joinSubtitle = document.getElementById('join-subtitle');
 const randomUserBtn = document.getElementById('randomUserBtn');
 const clearUserBtn = document.getElementById('clearUserBtn');
 const initAudioBtn = document.getElementById('initAudioBtn');
@@ -102,6 +105,14 @@ async function initHome() {
     };
 
     roomIdIn.value = roomId ? roomId : filterXSS(window.localStorage.room) || '';
+    // Sent back here because of the name: I may have typed the room myself
+    const isInvited = Boolean(roomId.trim()) && !window.sessionStorage.getItem('nameTaken');
+    setInvited(isInvited);
+    changeRoomBtn.onclick = () => {
+        setInvited(false);
+        roomIdIn.focus();
+        roomIdIn.select();
+    };
 
     const getUserName = async () => {
         try {
@@ -118,6 +129,7 @@ async function initHome() {
 
     userNameIn.value = filterXSS(await getUserName());
     restoreRefusedName();
+    if (isInvited && !userNameIn.value) userNameIn.focus();
 
     roomIdIn.addEventListener('input', () => showNameError(false));
     userNameIn.addEventListener('input', () => showNameError(false));
@@ -266,6 +278,17 @@ function updateThemeToggle(theme) {
     themeToggleBtn.title = label;
     themeToggleBtn.setAttribute('aria-label', label);
     themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+}
+
+// Opened from an invite link: the room is already chosen, don't let it be changed by mistake
+function setInvited(invited) {
+    roomIdIn.readOnly = invited;
+    randomRoomBtn.hidden = invited;
+    changeRoomBtn.hidden = !invited;
+    joinTitle.textContent = invited ? "You're invited" : 'Set up your call';
+    joinSubtitle.textContent = invited
+        ? 'Enter your name to join the call.'
+        : 'Choose a room and how you want to join.';
 }
 
 function generateRoomId() {

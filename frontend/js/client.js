@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.93
+ * @version 1.6.10
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -241,8 +241,11 @@ let mediaUnlockPrompt = null;
 let mediaUnlockListening = false;
 
 let incomingFileMeta = null;
+let incomingFileMessage = null; // its chat message, see createFileMessage
 let incomingFileBuffer = [];
 let incomingFileReceived = 0;
+
+let chatUnread = 0; // messages received while the settings are open
 
 let myVideo;
 let myVideoWrap;
@@ -358,12 +361,14 @@ function observeSidePanels() {
     ];
     const isOpen = (panel) => panel.style.display !== 'none' && panel.style.display !== '';
     const sync = () => {
+        if (isOpen(chat)) setChatUnread(0);
         panels.forEach(({ panel, buttons, name }) => {
             const open = isOpen(panel);
+            const unread = panel === chat && chatUnread ? ` (${chatUnread} unread)` : '';
             buttons.forEach((btn) => {
                 if (!btn) return;
                 btn.setAttribute('aria-expanded', String(open));
-                setButtonLabel(btn, `${open ? 'Close' : 'Open'} ${name}`);
+                setButtonLabel(btn, `${open ? 'Close' : 'Open'} ${name}${unread}`);
             });
         });
         document.body.classList.toggle(
@@ -433,6 +438,7 @@ async function initClient() {
         auth: { sessionKey: signalingSessionKey },
         ...signalingReconnection,
     });
+    watchFirstConnection();
 
     signalingSocket.on('connect', handleConnect);
     signalingSocket.on('error', handleError);
@@ -480,6 +486,7 @@ async function applyNoiseSuppressionDefault() {
 
 async function handleConnect() {
     console.log('Connected to signaling server');
+    endFirstConnection();
     signalingConnections++;
     // The other peer knows me by another id: start over with a new peer connection
     if (thisPeerId && thisPeerId !== signalingSocket.id) {
@@ -521,6 +528,7 @@ function handleConnectError(error) {
 
 function handleUnauthorized() {
     if (retryRejoin()) return;
+    endFirstConnection();
     signalingSocket.disconnect();
     popupMessage('warning', 'Authentication', 'Authentication required to access this room.');
     setTimeout(() => (window.location.href = '/'), 3000);
@@ -675,6 +683,7 @@ async function handleRTCDataChannels(peerId) {
     peerConnections[peerId].ondatachannel = (event) => {
         console.log('Datachannel event peerId: ' + peerId, event);
         const channel = event.channel;
+        channel.binaryType = 'arraybuffer'; // some browsers default to Blob
         channel.onmessage = (msg) => {
             if (typeof msg.data === 'string') {
                 try {
@@ -876,6 +885,7 @@ function closeCall() {
 function handleRemovePeer(config) {
     const { peerId } = config;
     forgetPeerRecovery(peerId);
+    interruptFileTransfers();
     removeElement(peerMediaElements[peerId]?.parentNode);
     if (peerConnections[peerId]) peerConnections[peerId].close();
     delete dataChannels[peerId];
@@ -1496,9 +1506,11 @@ function handleIncomingDataChannelMessage(config) {
         try {
             const meta = JSON.parse(config);
             if (meta.type === 'file') {
-                incomingFileMeta = meta;
-                incomingFileBuffer = [];
-                incomingFileReceived = 0;
+                startIncomingFile(meta);
+                return;
+            }
+            if (meta.type === 'fileCancel') {
+                failIncomingFile('Canceled by the sender');
                 return;
             }
             // If it's a chat message
@@ -1536,19 +1548,13 @@ function handleIncomingDataChannelMessage(config) {
 function handleFileChunk(arrayBuffer) {
     incomingFileBuffer.push(arrayBuffer);
     incomingFileReceived += arrayBuffer.byteLength;
+    incomingFileMessage.setProgress(incomingFileReceived);
     if (incomingFileReceived >= incomingFileMeta.fileSize) {
         // Never the type sent by the peer: opened in a new tab, an HTML file would run its scripts on this origin
         const blob = new Blob(incomingFileBuffer, { type: 'application/octet-stream' });
-        appendFileMessage(
-            incomingFileMeta.peerName,
-            incomingFileMeta.fileName,
-            incomingFileMeta.fileSize,
-            incomingFileMeta.fileType,
-            blob
-        );
-        incomingFileMeta = null;
-        incomingFileBuffer = [];
-        incomingFileReceived = 0;
+        incomingFileMessage.complete(blob);
+        resetIncomingFile();
+        playSound('download');
     }
 }
 
@@ -3817,7 +3823,8 @@ function saveChat() {
 }
 
 function cleanChat() {
-    if (chatMessages.length === 0) {
+    const messagesSelector = '.msg:not(.transferring)';
+    if (!chatBody.querySelector(messagesSelector)) {
         return popupMessage('toast', 'Chat', 'No chat messages to delete', 'top-end');
     }
     Swal.fire({
@@ -3831,7 +3838,7 @@ function cleanChat() {
         hideClass: { popup: 'animate__animated animate__zoomOut animate__faster' },
     }).then((result) => {
         if (result.isConfirmed) {
-            const messages = chatBody.querySelectorAll('.msg');
+            const messages = chatBody.querySelectorAll(messagesSelector);
             messages.forEach((msg) => chatBody.removeChild(msg));
 
             chatMessages = [];
@@ -3868,73 +3875,15 @@ function handleChatEmojiPicker() {
 }
 
 function handleChatFileSharing() {
-    // File sharing button logic
     if (chatFileBtn && chatFileInput) {
         chatFileBtn.onclick = () => chatFileInput.click();
-        chatFileInput.onchange = async (e) => {
+        chatFileInput.onchange = (e) => {
             const file = e.target.files[0];
-            if (!file) return;
-            // Read file as ArrayBuffer
-            const reader = new FileReader();
-            reader.onload = function (event) {
-                const arrayBuffer = event.target.result;
-                // Send file meta first
-                const meta = {
-                    type: 'file',
-                    peerName: peerName,
-                    fileName: file.name,
-                    fileSize: file.size,
-                    fileType: file.type,
-                };
-                Object.keys(dataChannels).forEach((peerId) => {
-                    if (dataChannels[peerId].readyState === 'open') {
-                        dataChannels[peerId].send(JSON.stringify(meta));
-                        // Send file in chunks (64KB)
-                        const chunkSize = 64 * 1024;
-                        for (let offset = 0; offset < arrayBuffer.byteLength; offset += chunkSize) {
-                            const chunk = arrayBuffer.slice(offset, offset + chunkSize);
-                            dataChannels[peerId].send(chunk);
-                        }
-                    }
-                });
-                // Show file in own chat
-                appendFileMessage(peerName, file.name, file.size, file.type, arrayBuffer);
-            };
-            reader.readAsArrayBuffer(file);
-            // Reset input
+            // Reset so picking the same file again still fires "change"
             chatFileInput.value = '';
+            if (file) sendChatFile(file);
         };
     }
-}
-
-function appendFileMessage(name, fileName, fileSize, fileType, fileData) {
-    if (name !== peerName) showChat();
-    const div = document.createElement('div');
-    const span = document.createElement('span');
-    const a = document.createElement('a');
-    const messageClass = name === peerName ? 'sent' : 'received';
-    const timeNow = getCurrentTimeString();
-    div.className = `msg ${messageClass}`;
-    span.className = 'from';
-    span.innerText = getPeerLabel(name) + ' - ' + timeNow;
-    a.className = 'file-link';
-    a.innerText = `📎 ${fileName} (${Math.round(fileSize / 1024)} KB)`;
-    a.style.color = '#3391FF';
-    if (fileData instanceof Blob) {
-        a.href = URL.createObjectURL(fileData);
-        a.download = fileName;
-    } else {
-        // ArrayBuffer
-        const blob = new Blob([fileData], { type: 'application/octet-stream' });
-        a.href = URL.createObjectURL(blob);
-        a.download = fileName;
-    }
-    div.appendChild(createChatAvatar(name));
-    div.appendChild(span);
-    div.appendChild(a);
-    chatBody.appendChild(div);
-    chatBody.scrollTop = chatBody.scrollHeight;
-    showChatEmptyNoticeIfNoMessages();
 }
 
 function sendMessage() {
@@ -4045,7 +3994,19 @@ function handleMessage(config) {
 
 function showChat() {
     playSound('message');
-    if (!isSidePanelOpen(chat)) openSidePanel(chat, 'flex');
+    if (isSidePanelOpen(chat)) return;
+    // Don't replace the settings while they are in use
+    if (isSidePanelOpen(settings)) return setChatUnread(chatUnread + 1);
+    openSidePanel(chat, 'flex');
+}
+
+function setChatUnread(count) {
+    chatUnread = count;
+    [chatOpenBtn, initChatOpenBtn].forEach((btn) => {
+        if (!count) return delete btn.dataset.unread;
+        btn.dataset.unread = count > 9 ? '9+' : String(count);
+        setButtonLabel(btn, `Open chat (${count} unread)`);
+    });
 }
 
 function checkLineBreaks() {

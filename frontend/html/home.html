@@ -175,7 +175,7 @@
                     <div class="panel-content">
                         <div class="form-header">
                             <h2 id="join-title">Set up your call</h2>
-                            <p>Choose a room and how you want to join.</p>
+                            <p id="join-subtitle">Choose a room and how you want to join.</p>
                         </div>
 
                         <form id="joinForm" autocomplete="off" class="join-form">
@@ -240,6 +240,16 @@
                                             aria-label="Copy invite link"
                                         >
                                             <i class="fas fa-link"></i>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            id="changeRoomBtn"
+                                            class="input-btn"
+                                            title="Use another room"
+                                            aria-label="Use another room"
+                                            hidden
+                                        >
+                                            <i class="fas fa-pen"></i>
                                         </button>
                                         <button
                                             type="button"

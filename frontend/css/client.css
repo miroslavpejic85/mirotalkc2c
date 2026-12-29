@@ -1200,6 +1200,27 @@ body #connectionStatus.is-waiting {
     pointer-events: none;
 }
 
+/* Messages received while the settings are open */
+.action-btn[data-unread]::after {
+    content: attr(data-unread);
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    box-sizing: border-box;
+    color: #ffffff;
+    font-family: system-ui, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+    border-radius: 999px;
+    background: #d92d20;
+    pointer-events: none;
+}
+
 /* Responsive for mobile: controls shrink to fit, scrolling only as a last resort */
 @media (max-width: 600px) {
     .waiting-buttons,

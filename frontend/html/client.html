@@ -127,6 +127,7 @@
         <script defer src="../js/background-effects.js"></script>
         <script defer src="../js/screen-camera.js"></script>
         <script defer src="../js/file-stream.js"></script>
+        <script defer src="../js/file-transfer.js"></script>
         <script defer src="../js/signaling-recovery.js"></script>
         <script defer src="../js/tile-controls.js"></script>
         <script defer src="../js/client.js"></script>
@@ -143,8 +144,10 @@
                     <div class="spinner-ring"></div>
                     <img class="spinner-logo" src="../images/logo.svg" alt="" />
                 </div>
-                <h1>Preparing your call</h1>
-                <p class="loading-message">Allow camera and microphone access when prompted.</p>
+                <h1 id="loadingTitle">Preparing your call</h1>
+                <p id="loadingMessage" class="loading-message" role="status">
+                    Allow camera and microphone access when prompted.
+                </p>
             </div>
         </div>
 
