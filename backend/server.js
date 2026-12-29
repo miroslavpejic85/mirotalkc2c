@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.83
+ * @version 1.5.90
  */
 
 require('dotenv').config();
@@ -39,6 +39,8 @@ const queryRoom = '/?room=test';
 const packageJson = require('../package.json');
 const { getPwaConfig, isPwaEnabled, applyPwaSection, buildWebManifest, buildServiceWorker } = require('./pwa');
 const { getPeerId, isConnectionLost } = require('./peerSession');
+const { getSessionSecret, isSafeSessionSecret } = require('./sessionSecret');
+const { getIceServers } = require('./iceServers');
 const { applySantaHatSection } = require('./santaHat');
 
 // Email alerts and notifications
@@ -107,18 +109,6 @@ const io = new Server({
 const ngrokEnabled = getEnvBoolean(process.env.NGROK_ENABLED);
 const ngrokAuthToken = process.env.NGROK_AUTH_TOKEN;
 
-const iceServers = [];
-const stunServerUrl = process.env.STUN_SERVER_URL;
-const turnServerUrl = process.env.TURN_SERVER_URL;
-const turnServerUsername = process.env.TURN_SERVER_USERNAME;
-const turnServerCredential = process.env.TURN_SERVER_CREDENTIAL;
-const stunServerEnabled = getEnvBoolean(process.env.STUN_SERVER_ENABLED);
-const turnServerEnabled = getEnvBoolean(process.env.TURN_SERVER_ENABLED);
-if (stunServerEnabled && stunServerUrl) iceServers.push({ urls: stunServerUrl });
-if (turnServerEnabled && turnServerUrl && turnServerUsername && turnServerCredential) {
-    iceServers.push({ urls: turnServerUrl, username: turnServerUsername, credential: turnServerCredential });
-}
-
 const mattermostCfg = {
     enabled: getEnvBoolean(process.env.MATTERMOST_ENABLED),
     server_url: process.env.MATTERMOST_SERVER_URL,
@@ -156,7 +146,7 @@ const OIDC = {
         clientSecret: process.env.OIDC_CLIENT_SECRET,
         idTokenSigningAlg: (process.env.OIDC_ID_TOKEN_SIGNING_ALG || '').trim() || 'RS256',
         baseURL: process.env.OIDC_BASE_URL,
-        secret: process.env.SESSION_SECRET,
+        secret: getSessionSecret(process.env.SESSION_SECRET),
         authorizationParams: {
             response_type: 'code',
             scope: 'openid profile email',
@@ -170,6 +160,12 @@ const OIDC = {
         },
     },
 };
+
+if (OIDC.enabled && !isSafeSessionSecret(process.env.SESSION_SECRET)) {
+    log.warn(
+        'SESSION_SECRET is missing or publicly known: using a random one, users must log in again after a restart'
+    );
+}
 
 const OIDCAuth = function (req, res, next) {
     if (OIDC.enabled) {
@@ -199,6 +195,8 @@ const htmlClientContent = applyPwaSection(fs.readFileSync(htmlClient, 'utf8'), p
 const htmlPrivacy = path.join(__dirname, '../', 'frontend/html/privacy.html');
 const jsConfig = path.join(frontendDir, 'js/config.js');
 const jsConfigTemplate = path.join(frontendDir, 'js/config.template.js');
+
+const MAX_ROOM_PEERS = 2;
 
 const channels = {};
 const sockets = {};
@@ -544,7 +542,7 @@ function getServerConfig(tunnelHttps = false) {
         serverTunnel: server_tunnel,
         trustProxy: trustProxy,
         oidc: OIDC.enabled ? OIDC : false,
-        iceServers: iceServers,
+        iceServers: getIceServers(),
         cors: corsOptions,
         embed: {
             allowedOrigins: embedAllowedOrigins.length ? embedAllowedOrigins : 'any',
@@ -671,6 +669,13 @@ io.sockets.on('connect', (socket) => {
             return log.debug('[' + socket.id + '] [Warning] already joined', channel);
         }
 
+        // Enforced here, a modified client could join a call without being noticed. No exception for isRejoin, sent by
+        // the client: who really reconnects has already left its place, see the 'replaced' connection above
+        if (roomExists(channel) && Object.keys(peers[channel]).length >= MAX_ROOM_PEERS) {
+            log.debug('[' + socket.id + '] join blocked: room is busy', { channel });
+            return sendToPeer(socket.id, sockets, 'roomIsBusy');
+        }
+
         const peerInfo = isPlainObject(config.peerInfo) ? config.peerInfo : {};
 
         // Who only reconnects is already in a call: never refuse it
@@ -790,21 +795,18 @@ io.sockets.on('connect', (socket) => {
 
         if (typeof roomId !== 'string' || !Object.hasOwn(socket.channels, roomId)) return;
 
-        if (peers[roomId]) {
-            for (let peerId in peers[roomId]) {
-                if (peers[roomId][peerId] && peers[roomId][peerId]['peerName'] == peerName) {
-                    switch (element) {
-                        case 'video':
-                            peers[roomId][peerId]['peerVideo'] = active;
-                            break;
-                        case 'audio':
-                            peers[roomId][peerId]['peerAudio'] = active;
-                            break;
-                        case 'screen':
-                            peers[roomId][peerId]['peerScreen'] = active;
-                            break;
-                    }
-                }
+        const peerInfo = peers[roomId]?.[socket.id];
+        if (peerInfo) {
+            switch (element) {
+                case 'video':
+                    peerInfo.peerVideo = active;
+                    break;
+                case 'audio':
+                    peerInfo.peerAudio = active;
+                    break;
+                case 'screen':
+                    peerInfo.peerScreen = active;
+                    break;
             }
         }
 
@@ -821,6 +823,7 @@ io.sockets.on('connect', (socket) => {
 
     async function addPeerTo(channel) {
         try {
+            const iceServers = getIceServers();
             for (let id in channels[channel]) {
                 await channels[channel][id].emit('addPeer', {
                     peerId: socket.id,

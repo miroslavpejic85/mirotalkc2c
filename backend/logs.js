@@ -2,6 +2,7 @@
 
 const util = require('util');
 const colors = require('colors');
+const { redact } = require('./logRedactor');
 colors.enable(); //colors.disable();
 
 const options = {
@@ -35,7 +36,7 @@ module.exports = class Logs {
             ...extra,
         };
         if (op && typeof op === 'object' && Object.keys(op).length > 0) {
-            logObj.data = op;
+            logObj.data = redact(op);
         }
         LOGS_JSON_PRETTY ? console.log(JSON.stringify(logObj, null, 2)) : console.log(JSON.stringify(logObj));
     }
@@ -49,7 +50,7 @@ module.exports = class Logs {
             } else {
                 console.debug(
                     '[' + this.getDateTime() + '] [' + this.appName + '] ' + msg,
-                    util.inspect(op, options),
+                    util.inspect(redact(op), options),
                     this.timeElapsedMs
                 );
             }
@@ -61,7 +62,10 @@ module.exports = class Logs {
         if (LOGS_JSON) {
             this.jsonLog('log', this.appName, msg, op);
         } else {
-            console.log('[' + this.getDateTime() + '] [' + this.appName + '] ' + msg, util.inspect(op, options));
+            console.log(
+                '[' + this.getDateTime() + '] [' + this.appName + '] ' + msg,
+                util.inspect(redact(op), options)
+            );
         }
     }
 
@@ -71,7 +75,7 @@ module.exports = class Logs {
         } else {
             console.info(
                 '[' + this.getDateTime() + '] [' + this.appName + '] ' + colors.green(msg),
-                util.inspect(op, options)
+                util.inspect(redact(op), options)
             );
         }
     }
@@ -82,7 +86,7 @@ module.exports = class Logs {
         } else {
             console.warn(
                 '[' + this.getDateTime() + '] [' + this.appName + '] ' + colors.yellow(msg),
-                util.inspect(op, options)
+                util.inspect(redact(op), options)
             );
         }
     }
@@ -93,7 +97,7 @@ module.exports = class Logs {
         } else {
             console.error(
                 '[' + this.getDateTime() + '] [' + this.appName + '] ' + colors.red(msg),
-                util.inspect(op, options)
+                util.inspect(redact(op), options)
             );
         }
     }

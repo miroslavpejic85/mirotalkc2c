@@ -1,6 +1,7 @@
 'use strict';
 
 const nodemailer = require('nodemailer');
+const he = require('he');
 const Logs = require('../logs');
 const log = new Logs('NodeMailer');
 
@@ -78,6 +79,9 @@ function getJoinRoomSubject(data) {
     return `MiroTalk C2C - New user Join to Room ${room_id}`;
 }
 
+// Everything here comes from the user: show it as text (decoded first, checkXSS encodes characters like &)
+const toText = (value) => he.escape(he.decode(String(value ?? '')));
+
 function getJoinRoomBody(data) {
     const { peer_name, room_id, domain, os, browser } = data;
 
@@ -111,19 +115,19 @@ function getJoinRoomBody(data) {
         <table>
             <tr>
                 <td>User</td>
-                <td>${peer_name}</td>
+                <td>${toText(peer_name)}</td>
             </tr>
             <tr>
                 <td>Os</td>
-                <td>${os}</td>
+                <td>${toText(os)}</td>
             </tr>
             <tr>
                 <td>Browser</td>
-                <td>${browser}</td>
+                <td>${toText(browser)}</td>
             </tr>
             <tr>
                 <td>Room</td>
-                <td>${room_join}${room_id}</td>
+                <td>${toText(room_join + room_id)}</td>
             </tr>
             <tr>
                 <td>Date, Time</td>
@@ -140,5 +144,6 @@ function getCurrentDataTime() {
 }
 
 module.exports = {
+    getJoinRoomBody,
     sendEmailAlert,
 };

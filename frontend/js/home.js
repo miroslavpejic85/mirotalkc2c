@@ -197,6 +197,7 @@ async function initHome() {
         const params = new URLSearchParams({ room, name });
         window.localStorage.room = room;
         window.localStorage.name = name;
+        window.sessionStorage.setItem('joinConfirmed', room);
         window.location.assign('/join?' + params.toString());
     };
 

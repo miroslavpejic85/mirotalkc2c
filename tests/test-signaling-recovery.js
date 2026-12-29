@@ -163,6 +163,39 @@ describe('signaling recovery: server', function () {
         await sleep(200);
         assert.equal(await isTaken('names', 'Ann & Co'), false);
     });
+
+    it('refuses a third peer, even if it claims to reconnect', async () => {
+        const ann = await join('ann', 'busy');
+        const bob = await join('bob', 'busy');
+        const eve = await connect('eve');
+        eve.emit('join', { channel: 'busy', isRejoin: true, peerInfo: { peerName: 'eve' } });
+        await sleep(200);
+        assert.equal(eve.received('roomIsBusy').length, 1);
+        assert.equal(eve.received('addPeer').length, 0);
+        assert.equal(ann.received('addPeer').length, 1);
+
+        eve.emit('relaySDP', { peerId: ann.id, sessionDescription: { type: 'offer', sdp: 'x' } });
+        await sleep(200);
+        assert.equal(ann.received('sessionDescription').length, 0);
+
+        bob.leave();
+        await sleep(200);
+        assert.equal((await join('eve', 'busy')).received('serverInfo').length, 1);
+    });
+
+    it('lets a peer change only its own status', async () => {
+        const ann = await join('ann', 'status');
+        ann.emit('peerStatus', { roomId: 'status', peerName: 'ann', element: 'audio', active: true });
+        const bob = await join('bob', 'status');
+        bob.emit('peerStatus', { roomId: 'status', peerName: 'ann', element: 'audio', active: false });
+        bob.emit('peerStatus', { roomId: 'status', peerName: 'ann', element: 'video', active: true });
+        await sleep(200);
+        bob.leave();
+        await sleep(200);
+        const { peers } = (await join('cat', 'status')).received('addPeer')[0];
+        assert.equal(peers[ann.id].peerAudio, true);
+        assert.equal(peers[ann.id].peerVideo, undefined);
+    });
 });
 
 describe('signaling recovery: client', () => {

@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.83
+ * @version 1.5.90
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -377,7 +377,44 @@ function observeSidePanels() {
     sync();
 }
 
-function initClient() {
+/**
+ * A link on another site could open a room and send my camera and microphone right away, if I always allow them here.
+ * Not needed if the browser asks for them, if I come from the home page or reload, or in an iframe (its site decides).
+ * @returns {Promise<boolean>}
+ */
+async function needsJoinConfirmation() {
+    if (window.self !== window.top) return false;
+    if (window.sessionStorage.getItem('joinConfirmed') === roomId) return false;
+    try {
+        const permissions = await Promise.all(
+            ['camera', 'microphone'].map((name) => navigator.permissions.query({ name }))
+        );
+        return permissions.some(({ state }) => state === 'granted');
+    } catch {
+        return true; // Permissions API not supported
+    }
+}
+
+async function confirmJoin() {
+    if (!(await needsJoinConfirmation())) return true;
+    const { isConfirmed } = await Swal.fire({
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        position: 'center',
+        icon: 'question',
+        title: 'Join the meeting?',
+        text: `Room: ${roomId}. Your camera and microphone may be turned on.`,
+        showDenyButton: true,
+        confirmButtonText: `Join`,
+        denyButtonText: `Cancel`,
+        showClass: { popup: 'animate__animated animate__zoomIn animate__faster' },
+        hideClass: { popup: 'animate__animated animate__zoomOut animate__faster' },
+    });
+    if (isConfirmed) window.sessionStorage.setItem('joinConfirmed', roomId);
+    return isConfirmed;
+}
+
+async function initClient() {
     console.log('RoomURL', roomURL);
     console.log('Location', window.location);
 
@@ -388,6 +425,8 @@ function initClient() {
     tooltips.forEach(({ elements, position }) => {
         elements.forEach((element) => setTippy(element, element.getAttribute('aria-label'), position));
     });
+
+    if (!(await confirmJoin())) return openURL('/');
 
     console.log('Connecting to signaling server');
     signalingSocket = io({
@@ -401,6 +440,7 @@ function initClient() {
     signalingSocket.on('connect_error', handleConnectError);
     signalingSocket.on('unauthorized', handleUnauthorized);
     signalingSocket.on('nameTaken', handleNameTaken);
+    signalingSocket.on('roomIsBusy', handleRoomIsBusy);
     signalingSocket.on('serverInfo', handleServerInfo);
     signalingSocket.on('addPeer', handleAddPeer);
     signalingSocket.on('sessionDescription', handleSessionDescription);
@@ -492,6 +532,12 @@ function handleNameTaken() {
     window.sessionStorage.setItem('nameTaken', peerName);
     signalingSocket.disconnect();
     openURL('/?room=' + encodeURIComponent(roomId));
+}
+
+function handleRoomIsBusy() {
+    // Someone took my place while I was reconnecting: my call can still be alive
+    if (retryRejoin()) return;
+    roomIsBusy();
 }
 
 function joinToChannel() {
@@ -1494,7 +1540,8 @@ function handleFileChunk(arrayBuffer) {
     incomingFileBuffer.push(arrayBuffer);
     incomingFileReceived += arrayBuffer.byteLength;
     if (incomingFileReceived >= incomingFileMeta.fileSize) {
-        const blob = new Blob(incomingFileBuffer, { type: incomingFileMeta.fileType });
+        // Never the type sent by the peer: opened in a new tab, an HTML file would run its scripts on this origin
+        const blob = new Blob(incomingFileBuffer, { type: 'application/octet-stream' });
         appendFileMessage(
             incomingFileMeta.peerName,
             incomingFileMeta.fileName,
@@ -3881,7 +3928,7 @@ function appendFileMessage(name, fileName, fileSize, fileType, fileData) {
         a.download = fileName;
     } else {
         // ArrayBuffer
-        const blob = new Blob([fileData], { type: fileType });
+        const blob = new Blob([fileData], { type: 'application/octet-stream' });
         a.href = URL.createObjectURL(blob);
         a.download = fileName;
     }
