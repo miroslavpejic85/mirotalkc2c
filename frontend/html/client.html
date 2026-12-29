@@ -65,6 +65,7 @@
         <script defer src="../js/background-effects.js"></script>
         <script defer src="../js/screen-camera.js"></script>
         <script defer src="../js/file-stream.js"></script>
+        <script defer src="../js/signaling-recovery.js"></script>
         <script defer src="../js/client.js"></script>
         <script defer src="../js/translate.js"></script>
         <script defer src="../js/noise-processor.js"></script>
@@ -255,6 +256,11 @@
                 <i class="fas fa-clock" aria-hidden="true"></i>
                 <span id="sessionTime">00:00:00</span>
             </span>
+        </div>
+
+        <div id="connectionStatus" role="status" aria-live="polite" hidden>
+            <span class="connection-status-icon" aria-hidden="true"></span>
+            <span id="connectionStatusText"></span>
         </div>
 
         <div id="fileStreamBar" role="region" aria-label="Shared file playback" hidden>

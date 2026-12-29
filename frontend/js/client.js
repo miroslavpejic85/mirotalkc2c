@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.69
+ * @version 1.5.80
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -223,6 +223,7 @@ let remoteMediaStream = null;
 let camera = 'user';
 let thisPeerId;
 let signalingSocket;
+let isSettingUpMedia = false;
 let recording = null;
 let audioRecorder = null;
 let recordingTimer = null;
@@ -387,7 +388,11 @@ function initClient() {
     });
 
     console.log('Connecting to signaling server');
-    signalingSocket = io({ transports: ['websocket'] });
+    signalingSocket = io({
+        transports: ['websocket'],
+        auth: { sessionKey: signalingSessionKey },
+        ...signalingReconnection,
+    });
 
     signalingSocket.on('connect', handleConnect);
     signalingSocket.on('error', handleError);
@@ -399,10 +404,14 @@ function initClient() {
     signalingSocket.on('iceCandidate', handleIceCandidate);
     signalingSocket.on('peerStatus', handlePeerStatus);
     signalingSocket.on('disconnect', handleDisconnect);
-    signalingSocket.on('removePeer', handleRemovePeer);
+    signalingSocket.on('removePeer', handlePeerLeft);
+
+    handleNetworkEvents();
 }
 
+// Nothing is queued while offline: it would be delivered before joining the room again, joining sends my current state
 async function sendToServer(msg, config = {}) {
+    if (!signalingSocket.connected) return console.warn('Signaling server not connected, message dropped', msg);
     await signalingSocket.emit(msg, config);
 }
 
@@ -429,13 +438,22 @@ async function applyNoiseSuppressionDefault() {
 
 async function handleConnect() {
     console.log('Connected to signaling server');
+    signalingConnections++;
+    // The other peer knows me by another id: start over with a new peer connection
+    if (thisPeerId && thisPeerId !== signalingSocket.id) {
+        Object.keys(peerConnections).forEach((peerId) => handleRemovePeer({ peerId }));
+    }
     thisPeerId = signalingSocket.id;
     console.log('This peer id: ' + thisPeerId);
-    if (localMediaStream) {
-        joinToChannel();
-    } else {
-        await applyNoiseSuppressionDefault();
-        setupLocalMedia(async () => {
+    // Reconnected: join again to sync with the other peer, the notice is hidden once the server confirms it
+    if (isJoinRequested) return joinToChannel();
+
+    hideOfflineNotice();
+    if (isSettingUpMedia) return;
+    isSettingUpMedia = true;
+    await applyNoiseSuppressionDefault();
+    setupLocalMedia(
+        async () => {
             await enumerateDevices();
             handleVideoWrapSize();
             handleCameraMirror(window.myVideo, camera);
@@ -445,8 +463,9 @@ async function handleConnect() {
             await initNoiseProcessor();
             showWaitingUser();
             joinToChannel();
-        });
-    }
+        },
+        () => (isSettingUpMedia = false)
+    );
 }
 
 function handleError(error) {
@@ -459,6 +478,7 @@ function handleConnectError(error) {
 }
 
 function handleUnauthorized() {
+    if (retryRejoin()) return;
     signalingSocket.disconnect();
     popupMessage('warning', 'Authentication', 'Authentication required to access this room.');
     setTimeout(() => (window.location.href = '/'), 3000);
@@ -466,8 +486,10 @@ function handleUnauthorized() {
 
 function joinToChannel() {
     console.log('Join to channel', roomId);
+    isJoinRequested = true;
     sendToServer('join', {
         channel: roomId,
+        isRejoin: isRoomJoined,
         peerInfo: {
             peerName: peerName,
             peerVideo: isVideoStreaming,
@@ -487,7 +509,7 @@ function joinToChannel() {
             isDesktopDevice: isDesktopDevice,
         },
     });
-    playSound('join');
+    if (!isRoomJoined) playSound('join');
 }
 
 function handleServerInfo(config) {
@@ -495,6 +517,11 @@ function handleServerInfo(config) {
     roomPeersCount = config.roomPeersCount;
     redirectURL = config.redirectURL;
     surveyURL = config.surveyURL;
+    isRoomJoined = true;
+    isRejoining = false;
+    rejoinAttempts = 0;
+    hideOfflineNotice();
+    expireAbsentPeers();
 }
 
 function handleAddPeer(config) {
@@ -508,8 +535,12 @@ function handleAddPeer(config) {
     console.log('Add peer', peers);
 
     if (peerId in peerConnections) {
-        return console.warn('Peer already connected', peerId);
+        if (!absentPeers.has(peerId)) return console.warn('Peer already connected', peerId);
+        // Back after a signaling interruption: keep the peer connection if it survived
+        if (isPeerConnectionAlive(peerId)) return resumePeer(peerId, shouldCreateOffer);
+        handleRemovePeer({ peerId });
     }
+    removeAbsentPeers(peers);
 
     elemDisplay(buttonsBar, true, 'flex');
     animateCSS(buttonsBar, 'fadeInUp');
@@ -567,6 +598,7 @@ function handlePeersConnectionStatus(peerId) {
     peerConnections[peerId].onconnectionstatechange = function (event) {
         const connectionStatus = event.currentTarget.connectionState;
         console.log('Connection', { peerId: peerId, connectionStatus: connectionStatus });
+        if (event.currentTarget === peerConnections[peerId]) handleIceState(peerId, connectionStatus);
     };
 }
 
@@ -602,6 +634,7 @@ async function handleRTCDataChannels(peerId) {
         channel.onopen = (event) => {
             console.log('Remote DataChannel open for peerId: ' + peerId, event);
         };
+        channel.onclose = () => handleDataChannelClose(peerId, channel);
         dataChannels[peerId] = channel;
     };
 
@@ -623,6 +656,7 @@ async function handleRTCDataChannels(peerId) {
     dc.onopen = (event) => {
         console.log('DataChannels created for peerId: ' + peerId, event);
     };
+    dc.onclose = () => handleDataChannelClose(peerId, dc);
     dataChannels[peerId] = dc;
 }
 
@@ -679,31 +713,55 @@ function handleAddTracks(peerId) {
 }
 
 function handleRtcOffer(peerId) {
-    peerConnections[peerId].onnegotiationneeded = async () => {
-        try {
-            const offer = await peerConnections[peerId].createOffer();
-            await peerConnections[peerId].setLocalDescription(offer);
-            sendToServer('relaySDP', {
-                peerId: peerId,
-                sessionDescription: offer,
-            });
-        } catch (err) {
-            console.error('Offer creation error:', err);
-        }
-    };
+    peerConnections[peerId].onnegotiationneeded = () => sendRtcOffer(peerId);
+}
+
+async function sendRtcOffer(peerId, options) {
+    const pc = peerConnections[peerId];
+    // Without signaling there is no answer: resumePeer negotiates again once the peer is back
+    if (!pc || !canSignalPeer(peerId)) return;
+    try {
+        const offer = await pc.createOffer(options);
+        if (!canSignalPeer(peerId)) return;
+        await pc.setLocalDescription(offer);
+        sendToServer('relaySDP', {
+            peerId: peerId,
+            sessionDescription: offer,
+        });
+    } catch (err) {
+        console.error('Offer creation error:', err);
+    }
 }
 
 function handleSessionDescription(config) {
     const { peerId, sessionDescription } = config;
     const pc = peerConnections[peerId];
+    if (!pc) return console.warn('[SDP] Peer connection missing, ignoring', peerId);
+
+    const isOffer = sessionDescription.type === 'offer';
+
+    // The peer started over with a new peer connection, mine can't talk to it: do the same
+    if (!isSameRemoteConnection(pc, sessionDescription.sdp)) {
+        console.warn('[SDP] The peer has a new peer connection, recreate mine', peerId);
+        recreatePeer(peerId, !isOffer);
+        if (isOffer) handleSessionDescription(config);
+        return;
+    }
+
     const remoteDescription = new RTCSessionDescription(sessionDescription);
+    // Both sent an offer at the same time: one side waits for its answer, the other rolls back its own offer (implicit).
+    // While the answer to mine is being applied there is no collision, even if the state is not updated yet.
+    const canTakeOffer =
+        pc.signalingState === 'stable' ||
+        (pc.signalingState === 'have-local-offer' && (pc.isApplyingAnswer || thisPeerId < peerId));
 
     // Only set remote description if in correct state
-    if (
-        (sessionDescription.type === 'offer' && pc.signalingState === 'stable') ||
-        (sessionDescription.type === 'answer' && pc.signalingState === 'have-local-offer')
-    ) {
+    if (isOffer ? canTakeOffer : pc.signalingState === 'have-local-offer') {
+        if (!isOffer) pc.isApplyingAnswer = true;
         pc.setRemoteDescription(remoteDescription)
+            .finally(() => {
+                if (!isOffer) pc.isApplyingAnswer = false;
+            })
             .then(() => {
                 if (sessionDescription.type == 'offer') {
                     pc.createAnswer().then((localDescription) => {
@@ -726,12 +784,29 @@ function handleSessionDescription(config) {
 
 function handleIceCandidate(config) {
     const { peerId, iceCandidate } = config;
-    peerConnections[peerId].addIceCandidate(new RTCIceCandidate(iceCandidate)).catch((err) => {
+    peerConnections[peerId]?.addIceCandidate(new RTCIceCandidate(iceCandidate)).catch((err) => {
         console.error('[Error] addIceCandidate', err);
     });
 }
 
-function handleDisconnect() {
+function handleDisconnect(reason) {
+    console.log('Disconnected from signaling server', reason);
+
+    // Not an interruption: I left
+    if (reason === 'io client disconnect') return closeCall();
+
+    // The media does not need the server: keep the call running and join again once reconnected
+    isRejoining = isJoinRequested;
+    Object.keys(peerConnections).forEach(setPeerAbsent);
+    showOfflineNotice();
+
+    // Socket.IO does not reconnect by itself when the server closes the connection
+    if (reason === 'io server disconnect') signalingSocket.connect();
+}
+
+function closeCall() {
+    forgetAllPeersRecovery();
+    clearConnectionNotice();
     stopCameraEffects();
     closeFileStreamer(true);
     stopMediaStream(localMediaStream);
@@ -745,6 +820,7 @@ function handleDisconnect() {
 
 function handleRemovePeer(config) {
     const { peerId } = config;
+    forgetPeerRecovery(peerId);
     removeElement(peerMediaElements[peerId]?.parentNode);
     if (peerConnections[peerId]) peerConnections[peerId].close();
     delete dataChannels[peerId];
@@ -763,6 +839,7 @@ function handleRemovePeer(config) {
         syncSettingsVideoPreview();
         if (window.myVideoWrap) window.myVideoWrap.classList.add('waitingFullScreen');
     }
+    renderConnectionStatus();
     playSound('leave');
 }
 
@@ -4407,12 +4484,21 @@ window.addEventListener(
     false
 );
 
+// Tell the server I am leaving, otherwise a closed page looks like a lost connection
+function leaveSignaling() {
+    signalingSocket?.disconnect();
+}
+
+// iOS Safari has no beforeunload
+window.addEventListener('pagehide', leaveSignaling);
+
 window.onbeforeunload = function (e) {
     saveLocalStorageConfig();
     saveRecording();
     stopCameraEffects();
     fileStreamer?.stop();
     stopMediaStream(localMediaStream);
+    leaveSignaling();
     cleanupPeerConnections();
     cleanupPeerMediaElements();
     stopNoiseProcessor();

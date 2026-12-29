@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.69
+ * @version 1.5.80
  */
 
 require('dotenv').config();
@@ -38,6 +38,7 @@ const queryJoin = '/join?room=test&name=test';
 const queryRoom = '/?room=test';
 const packageJson = require('../package.json');
 const { getPwaConfig, isPwaEnabled, applyPwaSection, buildWebManifest, buildServiceWorker } = require('./pwa');
+const { getPeerId, isConnectionLost } = require('./peerSession');
 const { applySantaHatSection } = require('./santaHat');
 
 // Email alerts and notifications
@@ -604,10 +605,30 @@ io.use((socket, next) => {
     next();
 });
 
+// Keep the same peer id (socket.id) when a client reconnects, so the other peer recognizes it and keeps the call running
+io.use((socket, next) => {
+    const peerId = getPeerId(socket.handshake.auth);
+    if (peerId) {
+        const previousSocket = sockets[peerId];
+        if (previousSocket) {
+            // The client is back before its old connection timed out
+            previousSocket.replaced = true;
+            previousSocket.disconnect(true);
+        }
+        socket.id = peerId;
+    }
+    next();
+});
+
 io.sockets.on('connect', (socket) => {
     log.debug('[' + socket.id + '] connection accepted');
     socket.channels = {};
     sockets[socket.id] = socket;
+
+    // The client asks if its connection still works, e.g. after a network change
+    socket.on('signalingCheck', (callback) => {
+        if (typeof callback === 'function') callback();
+    });
 
     socket.on('join', (cfg) => {
         if (!isPlainObject(cfg)) {
@@ -659,8 +680,8 @@ io.sockets.on('connect', (socket) => {
             surveyURL: surveyURL,
         });
 
-        // SCENARIO: Notify when the first user join room and is awaiting assistance...
-        if (peerCounts === 1) {
+        // SCENARIO: Notify when the first user join room and is awaiting assistance (not when it only reconnects)...
+        if (peerCounts === 1 && config.isRejoin !== true) {
             const { peerName, osName, osVersion, browserName, browserVersion } = peerInfo;
             nodemailer.sendEmailAlert('join', {
                 room_id: channel,
@@ -713,7 +734,7 @@ io.sockets.on('connect', (socket) => {
 
     socket.on('disconnect', (reason) => {
         for (let channel in socket.channels) {
-            removePeerFrom(channel);
+            removePeerFrom(channel, isConnectionLost(socket, reason));
         }
         log.debug('[' + socket.id + '] disconnected', { reason: reason });
 
@@ -797,7 +818,7 @@ io.sockets.on('connect', (socket) => {
         }
     }
 
-    async function removePeerFrom(channel) {
+    async function removePeerFrom(channel, connectionLost = false) {
         if (!(channel in socket.channels)) {
             log.debug('[' + socket.id + '] [Warning] not in ', channel);
             return;
@@ -822,8 +843,9 @@ io.sockets.on('connect', (socket) => {
             log.debug('[RemovePeer] - connected peers grp by roomId', peers);
 
             for (let id in channels[channel]) {
-                await channels[channel][id].emit('removePeer', { peerId: socket.id });
-                socket.emit('removePeer', { peerId: id });
+                // connectionLost: the peers keep the media flowing while it reconnects
+                await channels[channel][id].emit('removePeer', { peerId: socket.id, connectionLost });
+                socket.emit('removePeer', { peerId: id, connectionLost });
                 log.debug('[' + socket.id + '] emit removePeer [' + id + ']');
             }
         } catch (error) {

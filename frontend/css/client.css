@@ -999,6 +999,74 @@ body.buttons-bar-reserved #callStatus {
 }
 
 /* Playback controls of a shared video/audio file */
+/* Signaling connection notice: the call keeps running underneath */
+#connectionStatus {
+    position: fixed;
+    z-index: 6;
+    top: max(12px, env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    display: flex;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    margin-inline: auto;
+    padding: 8px 14px;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid var(--call-dock-border);
+    border-radius: 999px;
+    color: var(--call-control-color);
+    background: var(--call-dock-bg);
+    box-shadow: var(--call-dock-shadow);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.3;
+    pointer-events: none;
+}
+
+#connectionStatus[hidden] {
+    display: none;
+}
+
+.connection-status-icon {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--danger-color);
+    animation: callStatusPulse 1.6s ease-in-out infinite;
+}
+
+#connectionStatus.is-online .connection-status-icon {
+    background: var(--success-color);
+    animation: none;
+}
+
+/* Under the shared file bar, the waiting status or the session time */
+body:has(#fileStreamBar:not([hidden])) #connectionStatus {
+    top: calc(max(12px, env(safe-area-inset-top)) + 60px);
+}
+
+body #connectionStatus.is-waiting {
+    top: calc(max(20px, env(safe-area-inset-top)) + 110px);
+}
+
+@media (max-width: 720px) {
+    /* Under the video controls */
+    #connectionStatus {
+        top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+    }
+}
+
+@media (min-width: 769px) {
+    body.side-panel-open #connectionStatus {
+        right: var(--settings-width);
+    }
+}
+
 #fileStreamBar {
     position: fixed;
     z-index: 7;

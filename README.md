@@ -100,6 +100,15 @@ A playback bar at the top lets you play/pause, seek, loop, choose whether you he
 </details>
 
 <details>
+<summary>🔌 Calls survive server restarts</summary>
+
+Audio, video, screen sharing, and chat flow directly between the two participants, so a running call continues while the signaling server is down (restart, update, network issue). A small notice is shown, and both sides reconnect by themselves once the server is back, without interrupting the call. When a device changes network (e.g. Wi-Fi to mobile), the media path is renegotiated on the same call.
+
+While the server is down nobody new can join, and a call relayed by a TURN server also needs that TURN server to stay up: keep it separate from the app if you restart them together.
+
+</details>
+
+<details>
 <summary>📲 Installable app (PWA)</summary>
 
 MiroTalk C2C can be installed as an app on desktop and phones: own window, dock / home screen icon, no app stores. Open it over HTTPS (or `localhost`) and use the browser's **Install app** / **Add to Home Screen** option.
