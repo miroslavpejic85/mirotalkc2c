@@ -4,6 +4,10 @@
 
 require('should');
 
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { filterXSS } = require('xss');
 const checkXSS = require('../backend/xss');
 
 describe('test-xss', () => {
@@ -223,6 +227,30 @@ describe('test-xss', () => {
             sanitized.toLowerCase().should.not.containEql('javascript:');
             sanitized.should.not.containEql('alert');
             sanitized.should.equal('<a>x</a>');
+        });
+    });
+
+    describe('10. Chat safeXSS without the CDN library', () => {
+        const utilsSource = fs.readFileSync(path.join(__dirname, '../frontend/js/utils.js'), 'utf8');
+        const start = utilsSource.indexOf('function safeXSS(');
+        const safeXSSSource = utilsSource.slice(start, utilsSource.indexOf('\n}', start) + 2);
+        const loadSafeXSS = (globals) => vm.runInNewContext(`${safeXSSSource}; safeXSS;`, globals);
+        const withLibrary = loadSafeXSS({ filterXSS });
+        const withoutLibrary = loadSafeXSS({});
+
+        it('should escape HTML when filterXSS is not loaded', () => {
+            withoutLibrary('<img src=x onerror=alert(1)>').should.equal('&lt;img src=x onerror=alert(1)&gt;');
+            withoutLibrary(['<img src=x onerror=alert(1)>']).should.equal('&lt;img src=x onerror=alert(1)&gt;');
+        });
+
+        it('should not double-escape messages sanitized by both sender and receiver', () => {
+            const message = `it's <b> & "ok"`;
+            const expected = `it's &lt;b&gt; & "ok"`;
+            for (const sender of [withLibrary, withoutLibrary]) {
+                for (const receiver of [withLibrary, withoutLibrary]) {
+                    receiver(sender(message)).should.equal(expected);
+                }
+            }
         });
     });
 });

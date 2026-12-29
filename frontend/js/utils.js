@@ -144,7 +144,12 @@ function safeXSS(input) {
     // Strict allowlist: escape ALL HTML tags/attributes so chat messages received
     // over the P2P DataChannel cannot inject <a> phishing links, autoplaying
     // <audio>/<video>, or event-handler attributes into other peers' chat panels.
-    return typeof filterXSS === 'function' ? filterXSS(input, { whiteList: {}, css: false }) : input;
+    if (typeof filterXSS === 'function') return filterXSS(input, { whiteList: {}, css: false });
+    // CDN script not loaded: never return raw input. Escape only < and > as filterXSS does,
+    // messages are sanitized by both sender and receiver and must not be double-escaped.
+    return String(input ?? '')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
 }
 
 function escapeHtml(input) {
