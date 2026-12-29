@@ -603,7 +603,8 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     background: none;
 }
 
-.myVideoWrap.waitingFullScreen .videoHeader {
+.myVideoWrap.waitingFullScreen .videoHeader,
+.myVideoWrap.waitingFullScreen .audioStatusIcon {
     display: none !important;
 }
 
@@ -1313,16 +1314,18 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     }
 }
 
+/* Controls in the center of the video, shown on hover or tap (see "Video controls visibility" below) */
 .videoHeader {
     position: absolute;
     z-index: 2;
-    top: 10px;
-    right: 10px;
+    inset: 0;
     display: flex;
     align-items: center;
     gap: 2px;
     overflow: visible;
-    width: auto;
+    width: max-content;
+    height: max-content;
+    margin: auto;
     padding: 4px;
     border: 1px solid var(--video-chip-border);
     border-radius: 10px;
@@ -1336,11 +1339,20 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     cursor: default;
 }
 
-.videoHeader button,
-.audioStatusIcon {
+.videoHeader:empty {
+    display: none;
+}
+
+/* In the corner on a shared screen or file, next to the microphone status: the center would cover the content */
+.remoteVideoWrap.screenShare .videoHeader {
+    inset: 10px 52px auto auto;
+    margin: 0;
+}
+
+.videoHeader button {
     display: inline-grid;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     margin: 0;
     padding: 0;
     place-items: center;
@@ -1348,10 +1360,7 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     border-radius: 7px;
     background: transparent;
     color: var(--video-chip-text);
-    font-size: 0.82rem;
-}
-
-.videoHeader button {
+    font-size: 0.85rem;
     cursor: pointer;
     box-shadow: none;
     transition:
@@ -1366,15 +1375,39 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     box-shadow: none;
 }
 
-/* Status only: tinted icon instead of the filled red of the clickable off states */
+/* Microphone status in the corner. Not a control: when muted it stays visible without the controls */
 .audioStatusIcon {
-    width: 26px;
-    opacity: 0.75;
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 1px solid var(--video-chip-border);
+    border-radius: 10px;
+    background: var(--video-chip-bg);
+    color: var(--video-chip-text);
+    font-size: 0.8rem;
+    cursor: default;
+}
+
+/* The controls of a shared screen sit beside it: same height */
+.remoteVideoWrap.screenShare .audioStatusIcon {
+    top: 16px;
+}
+
+.myVideoWrap:not(.focusMode) .audioStatusIcon {
+    inset: 6px auto auto 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 0.72rem;
 }
 
 .audioStatusIcon.fa-microphone-slash {
     color: var(--danger-color);
-    opacity: 1;
 }
 
 /* Focus mode is toggled inside the menu: keep it noticeable while the menu is closed */
@@ -1483,8 +1516,7 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
 
 /* Touch devices keep only the mute toggle (iOS ignores programmatic volume) */
 @media (hover: hover) {
-    .peerVolumeControl:hover .peerVolumeSlider,
-    .peerVolumeControl:focus-within .peerVolumeSlider {
+    .peerVolumeSlider {
         display: block;
     }
 }
@@ -1557,23 +1589,47 @@ body.buttons-bar-reserved .remoteVideoWrap .remoteVideoFooter {
     color: var(--video-chip-text);
 }
 
-/* Self-view: smaller header to cover less of the video */
-.myVideoWrap:not(.focusMode) .videoHeader {
-    top: 6px;
-    right: 6px;
-    padding: 3px;
+/*--------------------------------------------------------------
+# Video controls visibility
+--------------------------------------------------------------*/
+
+.videoHeader,
+.audioStatusIcon {
+    transition: opacity 0.2s ease;
 }
 
-.myVideoWrap:not(.focusMode) .videoHeader button {
-    width: 28px;
-    height: 28px;
-    font-size: 0.75rem;
+/* Hidden with the opacity, so the keyboard can still reach the controls and show them. Keyboard focus only: after a
+   click the button keeps the focus, and the controls would stay over the face */
+@media (hover: hover) and (pointer: fine) {
+    /* The open menu is in the top layer: hovering it does not count as hovering the video */
+    :is(.myVideoWrap, .remoteVideoWrap):not(:hover, :has(:focus-visible, .videoMenuBtn[aria-expanded='true']))
+        > :is(.videoHeader, .fa-microphone) {
+        opacity: 0;
+        pointer-events: none;
+    }
 }
 
-.myVideoWrap:not(.focusMode) .audioStatusIcon {
-    width: 24px;
-    height: 28px;
-    font-size: 0.75rem;
+/* Without a mouse: a tap on the video shows them (tile-controls.js) */
+@media not all and (hover: hover) and (pointer: fine) {
+    :is(.myVideoWrap, .remoteVideoWrap):not([data-controls-shown], :has(:focus-visible))
+        > :is(.videoHeader, .fa-microphone) {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* iOS sends taps only to elements that look clickable */
+    .myVideoWrap,
+    .remoteVideoWrap {
+        cursor: pointer;
+    }
+}
+
+/* The mouse rests on the video (tile-controls.js): uncover the face */
+body.tile-controls-idle
+    :is(.myVideoWrap, .remoteVideoWrap):not(:has(.videoHeader:hover, :focus-visible))
+    > :is(.videoHeader, .fa-microphone) {
+    opacity: 0;
+    pointer-events: none;
 }
 
 /*--------------------------------------------------------------
@@ -2727,10 +2783,7 @@ z-index:
     1 myVideoWrap (waitingFullScreen)
     2 waitingDivContainer (overlay)
     1 video avatar img
-    2 videoHeader
-        - full screen mode
-        - video status
-        - audio status
+    2 videoHeader (controls), audioStatusIcon
     3 videoFooter
         - peer name
     ------------------

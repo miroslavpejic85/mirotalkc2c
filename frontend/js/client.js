@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.80
+ * @version 1.5.82
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -158,6 +158,7 @@ const isMobileDevice = deviceType === 'mobile';
 const isTabletDevice = deviceType === 'tablet';
 const isIPadDevice = result.device.model?.toLowerCase() === 'ipad';
 const isDesktopDevice = deviceType === 'desktop';
+const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches; // same query as client.css
 const osName = result.os.name;
 const osVersion = result.os.version;
 const browserName = result.browser.name;
@@ -308,6 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
     handleChatFileSharing();
     observeSidePanels();
     observeButtonsBarReserve();
+    new TileControls({ canHover, isMenuOpen: () => !!activeVideoMenu?.menu.isConnected });
 });
 
 // Keep the video above the buttons bar (in room and while waiting) instead of under it
@@ -1147,7 +1149,7 @@ function setLocalMedia(stream) {
     myVideoWrap.id = 'myVideoWrap';
     myVideoWrap.className = 'myVideoWrap';
     myVideoHeader.id = 'myVideoHeader';
-    myVideoHeader.className = 'videoHeader animate__animated animate__fadeInDown animate__faster';
+    myVideoHeader.className = 'videoHeader';
     myVideoFooter.id = 'myVideoFooter';
     myVideoFooter.className = 'videoFooter';
     myVideoPeerName.id = 'myVideoPeerName';
@@ -1164,7 +1166,6 @@ function setLocalMedia(stream) {
 
     // Header buttons
     if (!isMobileDevice) myVideoHeader.appendChild(myVideoDraggableBtn);
-    myVideoHeader.appendChild(myAudioStatusIcon);
     if (hasVideo) myVideoHeader.append(swapCameraBtn, myVideoMenu.button);
     myVideoFooter.appendChild(myVideoPeerName);
 
@@ -1191,6 +1192,7 @@ function setLocalMedia(stream) {
 
     // Assemble
     myVideoWrap.appendChild(myVideoHeader);
+    myVideoWrap.appendChild(myAudioStatusIcon);
     myVideoWrap.appendChild(myVideoFooter);
     myVideoWrap.appendChild(myVideoAvatarImage);
     myVideoWrap.appendChild(myLocalMedia);
@@ -1222,7 +1224,6 @@ function setLocalMedia(stream) {
     setPeerVideoAvatarImgName(myVideoAvatarImage, peerName);
 
     // Tooltips
-    if (hasVideo) setTippy(myVideoMenu.button, 'More options', 'bottom');
     setTippy(myVideoPeerName, 'Your name', 'top');
 
     if (!isMobileDevice) {
@@ -1291,8 +1292,9 @@ function setRemoteMedia(stream, peers, peerId) {
 
     remoteVideoWrap.id = peerId + '_remoteVideoWrap';
     remoteVideoWrap.className = 'remoteVideoWrap';
+    remoteVideoWrap.classList.toggle('screenShare', !!peerScreen);
     remoteVideoHeader.id = peerId + '_remoteVideoHeader';
-    remoteVideoHeader.className = 'videoHeader animate__animated animate__fadeInDown animate__faster';
+    remoteVideoHeader.className = 'videoHeader';
     remoteVideoFooter.id = peerId + '_remoteVideoFooter';
     remoteVideoFooter.className = 'remoteVideoFooter';
     remoteVideoPeerName.id = peerId + '_remotePeerName';
@@ -1320,7 +1322,6 @@ function setRemoteMedia(stream, peers, peerId) {
     // Header buttons
     if (hasVideo || hasAudio) remoteVideoHeader.appendChild(remoteVolumeControl);
     if (hasVideo) remoteVideoHeader.appendChild(remoteFullScreenBtn);
-    remoteVideoHeader.appendChild(remoteAudioStatusIcon);
     if (hasVideo) remoteVideoHeader.appendChild(remoteVideoMenu.button);
     remoteVideoFooter.appendChild(remoteVideoPeerName);
 
@@ -1355,6 +1356,7 @@ function setRemoteMedia(stream, peers, peerId) {
 
     // Assemble
     remoteVideoWrap.appendChild(remoteVideoHeader);
+    remoteVideoWrap.appendChild(remoteAudioStatusIcon);
     remoteVideoWrap.appendChild(remoteVideoFooter);
     remoteVideoWrap.appendChild(remoteVideoAvatarImage);
     if (remoteVideoElem) remoteVideoWrap.appendChild(remoteVideoElem);
@@ -1385,10 +1387,9 @@ function setRemoteMedia(stream, peers, peerId) {
     setPeerAudioStatus(peerId, peerAudio);
 
     if (hasVideo) {
-        setTippy(remoteFullScreenBtn, 'Full screen', 'bottom');
-        setTippy(remoteVideoMenu.button, 'More options', 'bottom');
+        setTippy(remoteFullScreenBtn, 'Full screen', 'top');
     }
-    setTippy(remoteVolumeBtn, remoteVolumeBtn.getAttribute('aria-label') || 'Mute participant', 'bottom');
+    setTippy(remoteVolumeBtn, remoteVolumeBtn.getAttribute('aria-label') || 'Mute participant', 'top');
     setTippy(remoteVideoPeerName, 'Participant name', 'top');
 }
 
@@ -3223,7 +3224,7 @@ function setAudioButtons(active, e = false) {
     updateMediaButtonsUI();
 }
 
-// Microphone indicator in the video header (status only, not a control)
+// Microphone indicator in the corner of the video (status only, not a control)
 function setAudioStatusIcon(icon, active) {
     const label = active ? 'Microphone on' : 'Microphone off';
     icon.className = 'audioStatusIcon ' + (active ? className.audioOn : className.audioOff);
@@ -3368,6 +3369,7 @@ function createVideoMenu(id, items) {
     button.id = id + 'Btn';
     button.type = 'button';
     button.className = className.more;
+    button.setAttribute('aria-label', 'More options');
     button.setAttribute('aria-haspopup', 'menu');
     button.setAttribute('aria-expanded', 'false');
     menu.id = id;
@@ -3376,8 +3378,11 @@ function createVideoMenu(id, items) {
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'Video options');
     menu.append(...items);
-    button.addEventListener('click', () => {
-        activeVideoMenu?.menu === menu ? closeVideoMenu() : openVideoMenu(button, menu);
+    const isHovered = handleVideoMenuHover(button, menu);
+    button.addEventListener('click', (e) => {
+        if (activeVideoMenu?.menu !== menu) return openVideoMenu(button, menu);
+        // Hovering already opened it: a mouse click must not close it (detail is 0 with the keyboard)
+        if (!isHovered() || e.detail === 0) closeVideoMenu();
     });
     menu.addEventListener('click', (e) => {
         const item = e.target.closest('.videoMenuItem');
@@ -3387,7 +3392,40 @@ function createVideoMenu(id, items) {
     return { button, menu };
 }
 
-function openVideoMenu(button, menu) {
+/**
+ * With a mouse the menu opens on hover and closes when leaving it
+ * @param {HTMLButtonElement} button
+ * @param {HTMLDivElement} menu
+ * @returns {function(): boolean} whether the mouse is over the button
+ */
+function handleVideoMenuHover(button, menu) {
+    const OPEN_DELAY = 150; // Not when the mouse is only crossing the video
+    const CLOSE_DELAY = 200; // Time to cross the gap between the button and the menu
+    let isHovered = false;
+    let timer = null;
+    const isOpen = () => activeVideoMenu?.menu === menu;
+    const schedule = (callback, delay) => {
+        clearTimeout(timer);
+        timer = setTimeout(callback, delay);
+    };
+    const onLeave = (e) => {
+        if (e.pointerType === 'mouse') schedule(() => isOpen() && closeVideoMenu(), CLOSE_DELAY);
+    };
+    button.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        isHovered = true;
+        schedule(() => button.isConnected && !isOpen() && openVideoMenu(button, menu, false), OPEN_DELAY);
+    });
+    button.addEventListener('pointerleave', (e) => {
+        isHovered = false;
+        onLeave(e);
+    });
+    menu.addEventListener('pointerenter', () => clearTimeout(timer));
+    menu.addEventListener('pointerleave', onLeave);
+    return () => isHovered;
+}
+
+function openVideoMenu(button, menu, focusFirstItem = true) {
     closeVideoMenu();
     activeVideoMenu = { button, menu };
     menu.hidden = false;
@@ -3398,7 +3436,7 @@ function openVideoMenu(button, menu) {
     }
     button.setAttribute('aria-expanded', 'true');
     positionVideoMenu(button.parentElement, menu);
-    getVideoMenuItems(menu)[0]?.focus();
+    if (focusFirstItem) getVideoMenuItems(menu)[0]?.focus();
     document.addEventListener('click', handleVideoMenuOutsideClick, true);
     document.addEventListener('keydown', handleVideoMenuKeydown);
     window.addEventListener('resize', handleVideoMenuResize);
@@ -3446,10 +3484,17 @@ function handleVideoMenuResize() {
 }
 
 function handleVideoMenuKeydown(e) {
+    const { button, menu } = activeVideoMenu;
+    const focused = document.activeElement;
+    // Opened by hovering while the focus is elsewhere (e.g. typing in the chat): leave the other keys to it
+    if (focused !== document.body && focused !== button && !menu.contains(focused)) {
+        if (e.key === 'Escape') closeVideoMenu();
+        return;
+    }
     if (e.key === 'Escape') return closeVideoMenu(true);
     if (e.key === 'Tab') return closeVideoMenu(true);
-    const items = getVideoMenuItems(activeVideoMenu.menu);
-    const current = items.indexOf(document.activeElement);
+    const items = getVideoMenuItems(menu);
+    const current = items.indexOf(focused);
     const next = {
         ArrowDown: (current + 1) % items.length,
         ArrowUp: (Math.max(current, 0) - 1 + items.length) % items.length,
@@ -3568,7 +3613,8 @@ function handleFullScreen(fullScreenBtn, videoWrap, videoMedia) {
     videoWrap.addEventListener('fullscreenchange', render);
     videoWrap.addEventListener('webkitfullscreenchange', render);
     videoMedia.onclick = () => {
-        if (isDesktopDevice) fullScreenBtn.click();
+        // Without a mouse a tap shows the controls instead (e.g. iPad, detected as desktop)
+        if (isDesktopDevice && canHover) fullScreenBtn.click();
     };
 }
 
@@ -4015,6 +4061,7 @@ function setPeerScreenStatus(peerId, active) {
     if (peersInfo[peerId]) {
         peersInfo[peerId]['peerScreen'] = active;
     }
+    document.getElementById(peerId + '_remoteVideoWrap')?.classList.toggle('screenShare', active);
     updatePeerMediaDisplay(peerId, active);
 }
 

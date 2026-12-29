@@ -4,6 +4,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const sinon = require('sinon');
 const { JSDOM } = require('jsdom');
 
 const clientSource = fs.readFileSync(path.join(__dirname, '../frontend/js/client.js'), 'utf8');
@@ -14,7 +15,7 @@ function extractFunction(source, name) {
     return source.slice(start, end);
 }
 
-function createContext() {
+function createContext({ canHover = true } = {}) {
     const { window } = new JSDOM('<div id="wrap"><div id="header"></div><video id="video"></video></div>');
     const { document } = window;
     const context = vm.createContext({
@@ -25,6 +26,9 @@ function createContext() {
         activeVideoMenu: null,
         isVideoPIPSupported: true,
         isDesktopDevice: true,
+        canHover,
+        setTimeout,
+        clearTimeout,
         fullScreen: false,
         isFullScreenSupported: () => true,
         isFullScreen: () => context.fullScreen,
@@ -34,6 +38,7 @@ function createContext() {
     [
         'createVideoMenuItem',
         'createVideoMenu',
+        'handleVideoMenuHover',
         'openVideoMenu',
         'closeVideoMenu',
         'positionVideoMenu',
@@ -56,7 +61,10 @@ function createContext() {
     wrap.append(menu);
     const press = (key) =>
         document.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-    return { context, window, document, wrap, video: document.getElementById('video'), items, button, menu, press };
+    const point = (target, type, pointerType = 'mouse') =>
+        target.dispatchEvent(Object.assign(new window.Event(type), { pointerType }));
+    const video = document.getElementById('video');
+    return { context, window, document, wrap, video, items, button, menu, press, point };
 }
 
 describe('Video options menu', () => {
@@ -100,6 +108,77 @@ describe('Video options menu', () => {
         press('Escape');
         assert.equal(menu.hidden, true);
         assert.equal(document.activeElement, button);
+    });
+
+    describe('on mouse hover', () => {
+        let clock;
+        beforeEach(() => (clock = sinon.useFakeTimers()));
+        afterEach(() => clock.restore());
+
+        it('opens when the mouse stops on the button, not when it only crosses it', () => {
+            const { button, menu, point } = createContext();
+            point(button, 'pointerenter');
+            clock.tick(100);
+            point(button, 'pointerleave');
+            clock.tick(1000);
+            assert.equal(menu.hidden, true);
+
+            point(button, 'pointerenter');
+            clock.tick(150);
+            assert.equal(menu.hidden, false);
+        });
+
+        it('stays open on a click and while moving to the menu, closes when leaving it', () => {
+            const { window, button, menu, point } = createContext();
+            point(button, 'pointerenter');
+            clock.tick(150);
+            button.dispatchEvent(new window.MouseEvent('click', { bubbles: true, detail: 1 }));
+            assert.equal(menu.hidden, false);
+
+            point(button, 'pointerleave');
+            clock.tick(100);
+            point(menu, 'pointerenter');
+            clock.tick(1000);
+            assert.equal(menu.hidden, false);
+
+            point(menu, 'pointerleave');
+            clock.tick(200);
+            assert.equal(menu.hidden, true);
+        });
+
+        it('leaves the focus and the keys to the field in use', () => {
+            const { document, button, menu, press, point } = createContext();
+            const chat = document.body.appendChild(document.createElement('textarea'));
+            chat.focus();
+            point(button, 'pointerenter');
+            clock.tick(150);
+            press('ArrowDown');
+            assert.equal(document.activeElement, chat);
+            press('Escape');
+            assert.equal(menu.hidden, true);
+            assert.equal(document.activeElement, chat);
+        });
+
+        it('is toggled by a tap only on touch devices', () => {
+            const { window, button, menu, point } = createContext();
+            const tap = () => {
+                point(button, 'pointerenter', 'touch');
+                point(button, 'pointerleave', 'touch');
+                button.dispatchEvent(new window.MouseEvent('click', { bubbles: true, detail: 1 }));
+                clock.tick(1000);
+            };
+            tap();
+            assert.equal(menu.hidden, false);
+            tap();
+            assert.equal(menu.hidden, true);
+        });
+    });
+
+    it('does not toggle the full screen with a tap: it shows the controls', () => {
+        const { context, items, video, wrap } = createContext({ canHover: false });
+        context.handleFullScreen(items[1], wrap, video);
+        video.click();
+        assert.equal(context.fullScreen, false);
     });
 
     it('updates the full screen control when leaving without the button (Esc)', () => {
