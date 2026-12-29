@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.92
+ * @version 1.5.93
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -1206,7 +1206,7 @@ function setLocalMedia(stream) {
     myVideoFooter.id = 'myVideoFooter';
     myVideoFooter.className = 'videoFooter';
     myVideoPeerName.id = 'myVideoPeerName';
-    myVideoPeerName.innerText = peerName + ' (me)';
+    myVideoPeerName.innerText = getPeerLabel(peerName);
     myVideoDraggableBtn.id = 'myVideoDraggable';
     myVideoDraggableBtn.className = className.draggable;
     myVideoDraggableBtn.style.cursor = 'move';
@@ -3916,7 +3916,7 @@ function appendFileMessage(name, fileName, fileSize, fileType, fileData) {
     const timeNow = getCurrentTimeString();
     div.className = `msg ${messageClass}`;
     span.className = 'from';
-    span.innerText = name + ' - ' + timeNow;
+    span.innerText = getPeerLabel(name) + ' - ' + timeNow;
     a.className = 'file-link';
     a.innerText = `📎 ${fileName} (${Math.round(fileSize / 1024)} KB)`;
     a.style.color = '#3391FF';
@@ -3972,6 +3972,10 @@ function emitDcMsg(msg) {
     }
 }
 
+function getPeerLabel(name) {
+    return name === peerName ? `${name} (You)` : name;
+}
+
 function createChatAvatar(name) {
     const avatar = document.createElement('img');
     avatar.className = 'avatar';
@@ -3987,7 +3991,7 @@ function appendMessage(name, msg) {
     const timeNow = getCurrentTimeString();
     div.className = `msg ${messageClass}`;
     span.className = 'from';
-    span.innerText = name + ' - ' + timeNow;
+    span.innerText = getPeerLabel(name) + ' - ' + timeNow;
     p.className = 'text';
     p.innerHTML = processMessage(msg);
     div.appendChild(createChatAvatar(name));
