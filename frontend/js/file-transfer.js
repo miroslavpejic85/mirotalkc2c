@@ -36,11 +36,12 @@ async function sendChatFile(file) {
         );
     }
     const controller = new AbortController();
-    const message = createFileMessage(peerName, file.name, file.size, () => controller.abort('Canceled'));
+    const messageId = createMessageId();
+    const message = createFileMessage(peerName, file.name, file.size, messageId, () => controller.abort('Canceled'));
     outgoingFiles.add(controller);
     outgoingFilesQueue = outgoingFilesQueue.then(async () => {
         try {
-            await sendFileChunks(file, controller.signal, message.setProgress);
+            await sendFileChunks(file, messageId, controller.signal, message.setProgress);
             // Not the file type: opened in a new tab, an HTML file would run its scripts on this origin
             message.complete(new Blob([file], { type: 'application/octet-stream' }));
         } catch (err) {
@@ -57,7 +58,7 @@ async function sendChatFile(file) {
     return outgoingFilesQueue;
 }
 
-async function sendFileChunks(file, signal, onProgress) {
+async function sendFileChunks(file, messageId, signal, onProgress) {
     const channel = getOpenDataChannel();
     if (signal.aborted || !channel) throw new Error('Unable to start the transfer');
     channel.send(
@@ -67,6 +68,7 @@ async function sendFileChunks(file, signal, onProgress) {
             fileName: file.name,
             fileSize: file.size,
             fileType: file.type,
+            messageId: messageId,
         })
     );
     try {
@@ -106,7 +108,7 @@ function waitForBuffer(channel, limit, signal) {
 function startIncomingFile(meta) {
     failIncomingFile('Not received');
     incomingFileMeta = meta;
-    incomingFileMessage = createFileMessage(meta.peerName, meta.fileName, meta.fileSize);
+    incomingFileMessage = createFileMessage(meta.peerName, meta.fileName, meta.fileSize, meta.messageId);
     showChat();
 }
 
@@ -138,10 +140,11 @@ function formatFileSize(bytes) {
  * @param {string} name who sends the file
  * @param {string} fileName
  * @param {number} fileSize in bytes
- * @param {Function} [onCancel] adds a cancel button
+ * @param {string} [messageId] see setMessageId
+ * @param {Function} [onCancel] only for the files I send, adds a cancel button
  * @returns {{ setProgress: Function, complete: Function, fail: Function }}
  */
-function createFileMessage(name, fileName, fileSize, onCancel) {
+function createFileMessage(name, fileName, fileSize, messageId, onCancel) {
     const title = `📎 ${fileName} (${formatFileSize(fileSize)})`;
     const div = document.createElement('div');
     div.className = `msg transferring ${name === peerName ? 'sent' : 'received'}`;
@@ -176,6 +179,7 @@ function createFileMessage(name, fileName, fileSize, onCancel) {
     transfer.append(label, progress, footer);
 
     div.append(createChatAvatar(name), from, transfer);
+    setMessageId(div, messageId, !!onCancel);
     chatBody.appendChild(div);
     chatBody.scrollTop = chatBody.scrollHeight;
     showChatEmptyNoticeIfNoMessages();

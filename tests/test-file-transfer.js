@@ -6,6 +6,7 @@ const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { JSDOM } = require('jsdom');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '../frontend/js', file), 'utf8');
 
@@ -68,10 +69,11 @@ describe('chat file transfer', () => {
             popupMessage: (...args) => popups.push(args[1]),
             playSound() {},
             showChat() {},
+            createMessageId: () => '1',
         });
         vm.runInContext(read('file-transfer.js'), context);
         loadClientFunctions(context, ['handleIncomingDataChannelMessage', 'handleFileChunk']);
-        context.createFileMessage = (_name, fileName, _size, cancel) => {
+        context.createFileMessage = (_name, fileName, _size, _messageId, cancel) => {
             const message = { fileName, cancel, progress: [], state: 'transferring' };
             message.setProgress = (bytes) => message.progress.push(bytes);
             message.complete = (blob) => Object.assign(message, { state: 'complete', blob });
@@ -183,5 +185,163 @@ describe('chat unread badge', () => {
         openPanel = null;
         context.showChat();
         assert.deepEqual(opened, [chat]);
+    });
+});
+
+describe('chat message deletion', () => {
+    // Two browsers wired to each other
+    function createPeer(name) {
+        const { window } = new JSDOM('<div id="chatBody"></div><div id="chatEmptyNotice"></div>');
+        const { document } = window;
+        const peer = vm.createContext({
+            document,
+            console: { log() {}, warn() {} },
+            URL: { createObjectURL: () => 'blob:file', revokeObjectURL: (url) => peer.revoked.push(url) },
+            AbortController,
+            Blob,
+            revoked: [],
+            peerName: name,
+            roomId: 'room',
+            dataChannels: {},
+            chatBody: document.getElementById('chatBody'),
+            chatEmptyNotice: document.getElementById('chatEmptyNotice'),
+            chatMessages: [],
+            chatMessageCount: 0,
+            chatUnread: 0,
+            pendingMessageDeletions: [],
+            incomingFileMeta: null,
+            incomingFileMessage: null,
+            incomingFileBuffer: [],
+            incomingFileReceived: 0,
+            hljs: { highlightAll() {} },
+            Swal: { fire: async () => ({ isConfirmed: true }) },
+            safeXSS: (text) => text,
+            getCurrentTimeString: () => '10:00',
+            setAvatarImage() {},
+            playSound() {},
+            showChat() {},
+            setChatUnread: (count) => (peer.chatUnread = count),
+        });
+        vm.runInContext(read('file-transfer.js'), peer);
+        loadClientFunctions(peer, [
+            'handleIncomingDataChannelMessage',
+            'handleFileChunk',
+            'emitDcMsg',
+            'getPeerLabel',
+            'createChatAvatar',
+            'appendMessage',
+            'createMessageId',
+            'setMessageId',
+            'deleteMyMessage',
+            'sendMessageDeletions',
+            'handleMessageDeletion',
+            'removeMessage',
+            'processMessage',
+            'handleMessage',
+            'showChatEmptyNoticeIfNoMessages',
+        ]);
+        return peer;
+    }
+
+    function connect(from, to) {
+        const channel = new TestChannel();
+        const send = channel.send;
+        channel.send = (data) => {
+            send.call(channel, data);
+            to.incoming = data;
+            // ArrayBuffer is another class in each context
+            const code = typeof data === 'string' ? 'incoming' : 'new Uint8Array(incoming.byteLength).buffer';
+            vm.runInContext(`handleIncomingDataChannelMessage(${code})`, to);
+        };
+        from.dataChannels = { [to.peerName]: channel };
+        return channel;
+    }
+
+    const texts = (peer) => Array.from(peer.chatBody.querySelectorAll('.text'), (el) => el.textContent);
+    const deleteButtons = (peer) => Array.from(peer.chatBody.querySelectorAll('.msg-delete'));
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
+    let ann, bob, channel;
+
+    beforeEach(() => {
+        ann = createPeer('ann');
+        bob = createPeer('bob');
+        channel = connect(ann, bob);
+        connect(bob, ann);
+    });
+
+    it('deletes only my message, for both', async () => {
+        ann.emitDcMsg('one');
+        ann.emitDcMsg('two');
+        bob.emitDcMsg('three');
+        assert.equal(deleteButtons(ann).length, 2);
+        assert.equal(deleteButtons(bob).length, 1);
+
+        deleteButtons(ann)[0].click();
+        await tick();
+        for (const peer of [ann, bob]) {
+            assert.deepEqual(texts(peer), ['two', 'three']);
+            assert.deepEqual(
+                Array.from(peer.chatMessages, ({ message }) => message),
+                ['two', 'three']
+            );
+        }
+    });
+
+    it('keeps the message when I do not confirm', async () => {
+        ann.Swal.fire = async () => ({ isConfirmed: false });
+        ann.emitDcMsg('one');
+        deleteButtons(ann)[0].click();
+        await tick();
+        assert.deepEqual(texts(ann), ['one']);
+        assert.deepEqual(texts(bob), ['one']);
+    });
+
+    it('does not let the peer delete my messages, even reusing their id or my name', () => {
+        ann.emitDcMsg('mine');
+        const { messageId } = JSON.parse(channel.received[0]);
+        const receive = (message) => ann.handleIncomingDataChannelMessage(JSON.stringify(message));
+        receive({ type: 'chatDelete', messageId });
+        receive({ type: 'chat', peerName: 'ann', msg: 'fake', messageId });
+        assert.equal(deleteButtons(ann).length, 1);
+        receive({ type: 'chatDelete', messageId });
+        assert.deepEqual(texts(ann), ['mine']);
+        assert.equal(ann.chatMessages.length, 1);
+    });
+
+    it('tells the peer once it is connected again', async () => {
+        ann.emitDcMsg('one');
+        channel.readyState = 'closed';
+        deleteButtons(ann)[0].click();
+        await tick();
+        assert.deepEqual(texts(bob), ['one']);
+
+        connect(ann, bob);
+        ann.sendMessageDeletions();
+        assert.deepEqual(texts(bob), []);
+        assert.equal(ann.pendingMessageDeletions.length, 0);
+    });
+
+    it('updates the unread count only for an unread message', async () => {
+        ann.emitDcMsg('read');
+        ann.emitDcMsg('unread');
+        bob.chatUnread = 1;
+        deleteButtons(ann)[0].click();
+        await tick();
+        assert.equal(bob.chatUnread, 1);
+        deleteButtons(ann)[0].click();
+        await tick();
+        assert.equal(bob.chatUnread, 0);
+    });
+
+    it('deletes a sent file and releases it', async () => {
+        await ann.sendChatFile(new File(['hello'], 'hello.txt'));
+        assert.equal(bob.chatBody.querySelectorAll('.file-link').length, 1);
+        assert.equal(deleteButtons(bob).length, 0);
+        deleteButtons(ann)[0].click();
+        await tick();
+        for (const peer of [ann, bob]) {
+            assert.equal(peer.chatBody.children.length, 0);
+            assert.deepEqual(peer.revoked, ['blob:file']);
+        }
     });
 });

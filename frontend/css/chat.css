@@ -184,6 +184,30 @@
     opacity: 0.85;
 }
 
+.chat .body .msg-delete {
+    margin-left: 4px;
+    padding: 4px;
+    border: 0;
+    border-radius: 6px;
+    color: inherit;
+    background: transparent;
+    font-size: 0.72rem;
+    line-height: 1;
+}
+
+.chat .body .msg-delete:hover {
+    color: var(--danger-color);
+}
+
+.chat .body .msg-delete:focus-visible {
+    outline: 3px solid var(--accent-glow);
+}
+
+/* A file being sent has its cancel button instead */
+.chat .body .msg.transferring .msg-delete {
+    display: none;
+}
+
 .chat .body .msg .text {
     padding: 9px 13px;
     border: 1px solid var(--chat-border);
@@ -496,6 +520,11 @@
     .chat .header button {
         width: 40px;
         height: 40px;
+    }
+
+    .chat .body .msg-delete {
+        padding: 8px;
+        font-size: 0.85rem;
     }
 
     .chat .footer {

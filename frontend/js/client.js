@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.6.10
+ * @version 1.6.12
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -246,6 +246,8 @@ let incomingFileBuffer = [];
 let incomingFileReceived = 0;
 
 let chatUnread = 0; // messages received while the settings are open
+let chatMessageCount = 0; // my messages, see createMessageId
+const pendingMessageDeletions = []; // ids of my deleted messages, until the peer can be told
 
 let myVideo;
 let myVideoWrap;
@@ -697,6 +699,7 @@ async function handleRTCDataChannels(peerId) {
         };
         channel.onopen = (event) => {
             console.log('Remote DataChannel open for peerId: ' + peerId, event);
+            sendMessageDeletions();
         };
         channel.onclose = () => handleDataChannelClose(peerId, channel);
         dataChannels[peerId] = channel;
@@ -719,6 +722,7 @@ async function handleRTCDataChannels(peerId) {
     };
     dc.onopen = (event) => {
         console.log('DataChannels created for peerId: ' + peerId, event);
+        sendMessageDeletions();
     };
     dc.onclose = () => handleDataChannelClose(peerId, dc);
     dataChannels[peerId] = dc;
@@ -1516,6 +1520,10 @@ function handleIncomingDataChannelMessage(config) {
             // If it's a chat message
             if (meta.type === 'chat') {
                 handleMessage(meta);
+                return;
+            }
+            if (meta.type === 'chatDelete') {
+                handleMessageDeletion(meta);
                 return;
             }
         } catch (e) {
@@ -3814,7 +3822,9 @@ function saveChat() {
         return popupMessage('toast', 'Chat', 'No chat messages to save', 'top-end');
     }
     let a = document.createElement('a');
-    a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(chatMessages, null, 1));
+    a.href =
+        'data:text/json;charset=utf-8,' +
+        encodeURIComponent(JSON.stringify(chatMessages, ['from', 'message', 'time'], 1));
     a.download = getDataTimeString() + '-chat.txt';
     document.body.appendChild(a);
     a.click();
@@ -3907,7 +3917,8 @@ function sendMessage() {
 function emitDcMsg(msg) {
     if (msg) {
         console.log('Send msg: ' + msg);
-        appendMessage(peerName, msg);
+        const messageId = createMessageId();
+        appendMessage(peerName, msg, messageId, true);
         Object.keys(dataChannels).map((peerId) =>
             dataChannels[peerId].send(
                 JSON.stringify({
@@ -3915,6 +3926,7 @@ function emitDcMsg(msg) {
                     roomId: roomId,
                     peerName: peerName,
                     msg: msg,
+                    messageId: messageId,
                 })
             )
         );
@@ -3932,7 +3944,7 @@ function createChatAvatar(name) {
     return avatar;
 }
 
-function appendMessage(name, msg) {
+function appendMessage(name, msg, messageId, isOwn = false) {
     const div = document.createElement('div');
     const span = document.createElement('span');
     const p = document.createElement('pre');
@@ -3946,14 +3958,86 @@ function appendMessage(name, msg) {
     div.appendChild(createChatAvatar(name));
     div.appendChild(span);
     div.appendChild(p);
+    setMessageId(div, messageId, isOwn);
     chatBody.appendChild(div);
     chatBody.scrollTop = chatBody.scrollHeight;
     chatMessages.push({
+        id: div.dataset.messageId,
         from: name,
         message: msg,
         time: timeNow,
     });
     hljs.highlightAll();
+    showChatEmptyNoticeIfNoMessages();
+}
+
+function createMessageId() {
+    return `${Date.now()}-${++chatMessageCount}`;
+}
+
+/**
+ * Make a chat message deletable by who sent it: mine get a delete button
+ * @param {HTMLElement} div
+ * @param {string} [messageId] missing if the peer runs an older version
+ * @param {boolean} isOwn sent from here, whatever the name on it
+ */
+function setMessageId(div, messageId, isOwn) {
+    if (typeof messageId !== 'string' || !messageId) return;
+    // The peer knows the ids of my messages: with the prefix it can only refer to its own
+    div.dataset.messageId = isOwn ? messageId : `received:${messageId}`;
+    if (!isOwn) return;
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'msg-delete fas fa-trash';
+    deleteBtn.setAttribute('aria-label', 'Delete message');
+    deleteBtn.onclick = () => deleteMyMessage(div);
+    div.querySelector('.from').appendChild(deleteBtn);
+}
+
+function deleteMyMessage(div) {
+    Swal.fire({
+        position: 'top',
+        title: 'Chat',
+        text: 'Delete this message for everyone?',
+        showDenyButton: true,
+        confirmButtonText: `Yes`,
+        denyButtonText: `No`,
+        showClass: { popup: 'animate__animated animate__zoomIn animate__faster' },
+        hideClass: { popup: 'animate__animated animate__zoomOut animate__faster' },
+    }).then((result) => {
+        if (!result.isConfirmed) return;
+        removeMessage(div);
+        pendingMessageDeletions.push(div.dataset.messageId);
+        sendMessageDeletions();
+        playSound('delete');
+    });
+}
+
+// Without an open channel they wait for the next one: the peer may come back with its chat still there
+function sendMessageDeletions() {
+    const channel = getOpenDataChannel();
+    if (!channel) return;
+    pendingMessageDeletions
+        .splice(0)
+        .forEach((messageId) => channel.send(JSON.stringify({ type: 'chatDelete', messageId })));
+}
+
+function handleMessageDeletion({ messageId }) {
+    const received = Array.from(chatBody.querySelectorAll('.msg')).filter((div) =>
+        div.dataset.messageId?.startsWith('received:')
+    );
+    const index = received.findIndex((div) => div.dataset.messageId === `received:${messageId}`);
+    if (index === -1) return;
+    const isUnread = received.length - index <= chatUnread;
+    removeMessage(received[index]);
+    if (isUnread) setChatUnread(chatUnread - 1);
+}
+
+function removeMessage(div) {
+    const fileLink = div.querySelector('.file-link');
+    if (fileLink) URL.revokeObjectURL(fileLink.href);
+    div.remove();
+    chatMessages = chatMessages.filter(({ id }) => id !== div.dataset.messageId);
     showChatEmptyNoticeIfNoMessages();
 }
 
@@ -3989,7 +4073,7 @@ function handleMessage(config) {
     const name = safeXSS(config.peerName);
     const msg = safeXSS(config.msg);
     showChat();
-    appendMessage(name, msg);
+    appendMessage(name, msg, config.messageId);
 }
 
 function showChat() {
