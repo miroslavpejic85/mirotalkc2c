@@ -622,10 +622,6 @@ body.waiting-bar-reserved #waitingOverlayBottom {
     height: clamp(100px, 15vh, 180px);
 }
 
-.myVideoWrap.waitingFullScreen .videoAvatarImage.camera-off-avatar {
-    padding: clamp(24px, 3vh, 40px);
-}
-
 /* Mobile: responsive buttons for touch */
 @media (max-width: 600px) {
     #waitingOverlayTop {
@@ -1658,24 +1654,9 @@ body.tile-controls-idle
     animation: avatarFadeIn 0.3s ease-out;
 }
 
-.videoAvatarImage.camera-off-avatar {
-    padding: clamp(18px, 2.5vh, 30px);
-    object-fit: contain;
-}
-
-.videoAvatarImage.profile-avatar {
-    padding: 0;
-}
-
 .remoteVideoWrap .videoAvatarImage {
     width: clamp(150px, 24vmin, 220px);
     height: clamp(150px, 24vmin, 220px);
-}
-
-.remoteVideoWrap .videoAvatarImage.camera-off-avatar {
-    width: clamp(104px, 15vmin, 160px);
-    height: clamp(104px, 15vmin, 160px);
-    padding: clamp(24px, 3.5vmin, 38px);
 }
 
 @keyframes avatarFadeIn {

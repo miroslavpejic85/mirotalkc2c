@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.90
+ * @version 1.5.92
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -117,7 +117,6 @@ const localStorageConfig = LS.getConfig();
 console.log('Local Storage Config', localStorageConfig);
 
 const image = {
-    camOff: '../images/camOff.png',
     feedback: '../images/feedback.png',
     forbidden: '../images/forbidden.png',
 };
@@ -1215,7 +1214,6 @@ function setLocalMedia(stream) {
     myAudioStatusIcon.id = 'myAudioStatusIcon';
     setAudioStatusIcon(myAudioStatusIcon, hasAudio);
     myVideoAvatarImage.id = 'myVideoAvatarImage';
-    myVideoAvatarImage.setAttribute('src', image.camOff);
     myVideoAvatarImage.className = 'videoAvatarImage';
 
     // Header buttons
@@ -1275,7 +1273,7 @@ function setLocalMedia(stream) {
         watchSettingsVideoPreview(myLocalMedia);
     }
     syncSettingsVideoPreview();
-    setPeerVideoAvatarImgName(myVideoAvatarImage, peerName);
+    setAvatarImage(myVideoAvatarImage, peerName);
 
     // Tooltips
     setTippy(myVideoPeerName, 'Your name', 'top');
@@ -1370,7 +1368,6 @@ function setRemoteMedia(stream, peers, peerId) {
     remoteVolumeBtn.className = className.volumeOn;
     remoteVolumeControl.append(remoteVolumeSlider, remoteVolumeBtn);
     remoteVideoAvatarImage.id = peerId + '_remoteVideoAvatar';
-    remoteVideoAvatarImage.src = image.camOff;
     remoteVideoAvatarImage.className = 'videoAvatarImage';
 
     // Header buttons
@@ -1436,7 +1433,7 @@ function setRemoteMedia(stream, peers, peerId) {
         handleVideoZoom(remoteVideoElem, remoteVideoWrap, remoteVideoAvatarImage);
     }
 
-    setPeerVideoAvatarImgName(remoteVideoAvatarImage, peerName);
+    setAvatarImage(remoteVideoAvatarImage, peerName);
     setPeerVideoStatus(peerId, peerVideo);
     setPeerAudioStatus(peerId, peerAudio);
 
@@ -3932,6 +3929,7 @@ function appendFileMessage(name, fileName, fileSize, fileType, fileData) {
         a.href = URL.createObjectURL(blob);
         a.download = fileName;
     }
+    div.appendChild(createChatAvatar(name));
     div.appendChild(span);
     div.appendChild(a);
     chatBody.appendChild(div);
@@ -3974,6 +3972,13 @@ function emitDcMsg(msg) {
     }
 }
 
+function createChatAvatar(name) {
+    const avatar = document.createElement('img');
+    avatar.className = 'avatar';
+    setAvatarImage(avatar, name);
+    return avatar;
+}
+
 function appendMessage(name, msg) {
     const div = document.createElement('div');
     const span = document.createElement('span');
@@ -3985,6 +3990,7 @@ function appendMessage(name, msg) {
     span.innerText = name + ' - ' + timeNow;
     p.className = 'text';
     p.innerHTML = processMessage(msg);
+    div.appendChild(createChatAvatar(name));
     div.appendChild(span);
     div.appendChild(p);
     chatBody.appendChild(div);

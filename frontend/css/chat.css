@@ -133,8 +133,9 @@
 
 /* Message Bubble */
 .chat .body .msg {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 8px;
     max-width: 88%;
     margin-bottom: 4px;
     animation: chatMessageIn 0.3s ease-out;
@@ -152,7 +153,20 @@
     }
 }
 
+.chat .body .msg .avatar {
+    grid-row: 1 / span 2;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.chat .body .msg.sent .avatar {
+    grid-column: 2;
+}
+
 .chat .body .msg.sent {
+    grid-template-columns: minmax(0, 1fr) 30px;
     align-self: flex-end;
     text-align: right;
 }

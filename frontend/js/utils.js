@@ -691,24 +691,44 @@ function makeRoomQR() {
     });
 }
 
-function setPeerVideoAvatarImgName(elem, peerName) {
-    if (!elem) return;
+/**
+ * Show the initials of the name, replaced by the Gravatar photo if the name is an email that has one
+ * @param {HTMLImageElement} elem
+ * @param {string} name
+ */
+function setAvatarImage(elem, name) {
+    // Names received over the data channel can be anything
+    const avatarName = String(name ?? '');
+    elem.alt = '';
+    elem.src = genInitialsAvatar(avatarName);
 
-    const fallbackSrc = elem.getAttribute('src');
-    elem.classList.add('camera-off-avatar');
-
-    if (!isValidEmail(peerName)) return;
+    if (!isValidEmail(avatarName)) return;
 
     const profileImage = new Image();
     profileImage.onload = () => {
         elem.src = profileImage.src;
-        elem.classList.remove('camera-off-avatar');
-        elem.classList.add('profile-avatar');
     };
-    profileImage.onerror = () => {
-        elem.src = fallbackSrc;
-    };
-    profileImage.src = genGravatar(peerName);
+    profileImage.src = genGravatar(avatarName);
+}
+
+function getInitials(name) {
+    const text = isValidEmail(name) ? name.split('@')[0] : name;
+    const words = text.match(/[\p{L}\p{N}]+/gu);
+    if (!words) return text.match(/\p{Extended_Pictographic}/u)?.[0] || '?';
+    const initials = words.length > 1 ? [words[0], words.at(-1)] : words;
+    return initials.map((word) => [...word][0].toUpperCase()).join('');
+}
+
+function genInitialsAvatar(name) {
+    // Same name, same color: on the video tile, in the chat and for every participant
+    let hash = 0;
+    for (const char of name) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
+    const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">' +
+        `<rect width="100" height="100" fill="hsl(${hash % 360}, 45%, 36%)"/>` +
+        '<text x="50" y="50" dy="0.35em" text-anchor="middle" fill="#fff" font-size="40" font-weight="600" ' +
+        `font-family="Inter, system-ui, sans-serif">${getInitials(name)}</text></svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
 
 function genGravatar(email, size = false) {
