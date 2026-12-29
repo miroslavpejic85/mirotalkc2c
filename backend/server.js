@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.82
+ * @version 1.5.83
  */
 
 require('dotenv').config();
@@ -205,6 +205,15 @@ const sockets = {};
 const peers = {};
 
 const roomExists = (room) => typeof room === 'string' && Object.hasOwn(peers, room);
+
+const normalizeName = (name) => (typeof name === 'string' ? name.trim().toLowerCase() : '');
+
+// The peers of a room are told apart by their name (chat messages, status), so it must be unique
+const isNameTaken = (room, name) => {
+    const wantedName = normalizeName(name);
+    if (!wantedName || !roomExists(room)) return false;
+    return Object.values(peers[room]).some(({ peerName }) => normalizeName(peerName) === wantedName);
+};
 
 app.set('trust proxy', trustProxy); // Enables trust for proxy headers (e.g., X-Forwarded-For) based on the trustProxy setting
 app.use(helmet.noSniff()); // Enable content type sniffing prevention
@@ -416,6 +425,13 @@ app.get('/', HomeOIDCAuth, (req, res) => {
 
 app.get('/client-config', (req, res) => {
     return res.json({ noiseSuppressionDefault });
+});
+
+// The home page asks it before joining, the 'join' event enforces it
+app.get('/name-taken', (req, res) => {
+    const { room, name } = checkXSS(req.query);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ taken: isNameTaken(room, name) });
 });
 
 app.get('/privacy', (req, res) => {
@@ -654,10 +670,17 @@ io.sockets.on('connect', (socket) => {
         if (channel in socket.channels) {
             return log.debug('[' + socket.id + '] [Warning] already joined', channel);
         }
-        if (!(channel in channels)) channels[channel] = {};
-        if (!(channel in peers)) peers[channel] = {};
 
         const peerInfo = isPlainObject(config.peerInfo) ? config.peerInfo : {};
+
+        // Who only reconnects is already in a call: never refuse it
+        if (config.isRejoin !== true && isNameTaken(channel, peerInfo.peerName)) {
+            log.debug('[' + socket.id + '] join blocked: name already taken', { channel });
+            return sendToPeer(socket.id, sockets, 'nameTaken');
+        }
+
+        if (!(channel in channels)) channels[channel] = {};
+        if (!(channel in peers)) peers[channel] = {};
 
         peers[channel][socket.id] = peerInfo;
 

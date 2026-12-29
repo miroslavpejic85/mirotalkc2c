@@ -13,7 +13,9 @@ const roomId = filterXSS(new URLSearchParams(window.location.search).get('room')
 
 const roomIdIn = document.getElementById('roomIdInput');
 const userNameIn = document.getElementById('userNameInput');
+const userNameError = document.getElementById('userNameError');
 const joinForm = document.getElementById('joinForm');
+const joinBtn = document.getElementById('joinBtn');
 const randomRoomBtn = document.getElementById('randomRoomBtn');
 const randomUserBtn = document.getElementById('randomUserBtn');
 const clearUserBtn = document.getElementById('clearUserBtn');
@@ -115,8 +117,13 @@ async function initHome() {
     };
 
     userNameIn.value = filterXSS(await getUserName());
+    restoreRefusedName();
+
+    roomIdIn.addEventListener('input', () => showNameError(false));
+    userNameIn.addEventListener('input', () => showNameError(false));
 
     randomRoomBtn.onclick = () => {
+        showNameError(false);
         shuffleText(roomIdIn, generateRoomId());
     };
 
@@ -126,10 +133,12 @@ async function initHome() {
 
     randomUserBtn.onclick = () => {
         const finalValue = 'User_' + Math.floor(Math.random() * 1000000);
+        showNameError(false);
         shuffleText(userNameIn, finalValue);
     };
 
     clearUserBtn.onclick = () => {
+        showNameError(false);
         clearInput(userNameIn);
     };
 
@@ -171,12 +180,18 @@ async function initHome() {
     placePreview();
     compactLayout.addEventListener('change', placePreview);
 
-    joinForm.onsubmit = (event) => {
+    joinForm.onsubmit = async (event) => {
         event.preventDefault();
 
         const room = getInputValue(roomIdIn);
         const name = getInputValue(userNameIn);
-        if (!room || !name) return;
+        if (!room || !name || joinBtn.disabled) return;
+
+        showNameError(false);
+        joinBtn.disabled = true;
+        const nameTaken = await isNameTaken(room, name);
+        joinBtn.disabled = false;
+        if (nameTaken) return showNameError(true);
 
         stopPreview();
         const params = new URLSearchParams({ room, name });
@@ -305,6 +320,34 @@ function clearInput(input) {
     input.classList.remove('shuffle-active');
     input.value = '';
     input.focus();
+}
+
+// The room page checks it again, so a failed request must not keep anyone out
+async function isNameTaken(room, name) {
+    try {
+        const { data } = await axios.get('/name-taken', { params: { room, name }, timeout: 3000 });
+        return data?.taken === true;
+    } catch (error) {
+        console.warn('Unable to check the name', error.message || error);
+        return false;
+    }
+}
+
+function showNameError(show) {
+    userNameError.hidden = !show;
+    userNameIn.setAttribute('aria-invalid', String(show));
+    if (!show) return;
+    userNameIn.focus();
+    userNameIn.select();
+}
+
+// The room page sent me back here because my name is already used there
+function restoreRefusedName() {
+    const name = window.sessionStorage.getItem('nameTaken');
+    if (!name) return;
+    window.sessionStorage.removeItem('nameTaken');
+    userNameIn.value = filterXSS(name);
+    showNameError(true);
 }
 
 function getInviteUrl(room) {

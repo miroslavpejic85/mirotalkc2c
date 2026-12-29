@@ -135,6 +135,34 @@ describe('signaling recovery: server', function () {
         await sleep(200);
         assert.equal(bob.received('sessionDescription').length, 1);
     });
+
+    it('refuses a name already used in the room, but not who only reconnects', async () => {
+        const isTaken = async (room, name) => {
+            const query = new URLSearchParams({ room, name });
+            return (await (await fetch(`http://localhost:${PORT}/name-taken?${query}`)).json()).taken;
+        };
+        const ann = await join('Ann & Co', 'names');
+        assert.equal(await isTaken('names', ' ann & co '), true);
+        assert.equal(await isTaken('names', 'bob'), false);
+        assert.equal(await isTaken('other', 'Ann & Co'), false);
+
+        const other = await connect('other');
+        const peerInfo = { peerName: 'ann & co' };
+        other.emit('join', { channel: 'names', peerInfo });
+        await sleep(200);
+        assert.equal(other.received('nameTaken').length, 1);
+        assert.equal(other.received('serverInfo').length, 0);
+        assert.equal(ann.received('addPeer').length, 0);
+
+        other.emit('join', { channel: 'names', isRejoin: true, peerInfo });
+        await sleep(200);
+        assert.equal(other.received('serverInfo').length, 1);
+
+        ann.leave();
+        other.leave();
+        await sleep(200);
+        assert.equal(await isTaken('names', 'Ann & Co'), false);
+    });
 });
 
 describe('signaling recovery: client', () => {

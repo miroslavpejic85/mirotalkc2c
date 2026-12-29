@@ -174,6 +174,7 @@
                                         placeholder="How others will see you"
                                         maxlength="36"
                                         autocomplete="name"
+                                        aria-describedby="userNameError"
                                         required
                                     />
                                     <div class="input-actions">
@@ -197,6 +198,10 @@
                                         </button>
                                     </div>
                                 </div>
+                                <p id="userNameError" class="input-error" role="alert" hidden>
+                                    <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+                                    Name already taken in this room. Try another one.
+                                </p>
                             </div>
 
                             <div class="input-group">

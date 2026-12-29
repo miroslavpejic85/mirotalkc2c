@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.5.82
+ * @version 1.5.83
  */
 
 const savedTheme = window.localStorage.getItem('home-theme');
@@ -400,6 +400,7 @@ function initClient() {
     signalingSocket.on('error', handleError);
     signalingSocket.on('connect_error', handleConnectError);
     signalingSocket.on('unauthorized', handleUnauthorized);
+    signalingSocket.on('nameTaken', handleNameTaken);
     signalingSocket.on('serverInfo', handleServerInfo);
     signalingSocket.on('addPeer', handleAddPeer);
     signalingSocket.on('sessionDescription', handleSessionDescription);
@@ -484,6 +485,13 @@ function handleUnauthorized() {
     signalingSocket.disconnect();
     popupMessage('warning', 'Authentication', 'Authentication required to access this room.');
     setTimeout(() => (window.location.href = '/'), 3000);
+}
+
+// Back to the home page, which shows the error and lets me choose another name for the same room
+function handleNameTaken() {
+    window.sessionStorage.setItem('nameTaken', peerName);
+    signalingSocket.disconnect();
+    openURL('/?room=' + encodeURIComponent(roomId));
 }
 
 function joinToChannel() {
