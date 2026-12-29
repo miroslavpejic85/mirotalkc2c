@@ -19,12 +19,13 @@ Thanks in advance for your support to make our products safer!
 
 We would like to extend our gratitude to the following individuals for their responsible disclosure of security vulnerabilities:
 
-| Name            | Contact                                    |
-| --------------- | ------------------------------------------ |
-| `The Raw`       | [GitHub](https://github.com/therawdev)     |
-| `Deleted user`  | [GitHub](https://github.com/ghost)         |
-| `SoronaReports` | [GitHub](https://github.com/SoronaReports) |
-| `Mathiaz`       | [GitHub](https://github.com/Mathiaz)       |
-| `kta1kri`       | [GitHub](https://github.com/kta1kri)       |
+| Name                  | Contact                                                          |
+| --------------------- | ---------------------------------------------------------------- |
+| `The Raw`             | [GitHub](https://github.com/therawdev)                           |
+| `Deleted user`        | [GitHub](https://github.com/ghost)                               |
+| `SoronaReports`       | [GitHub](https://github.com/SoronaReports)                       |
+| `Mathiaz`             | [GitHub](https://github.com/Mathiaz)                             |
+| `kta1kri`             | [GitHub](https://github.com/kta1kri)                             |
+| `Ugur Celik (ucsurf)` | [GitHub](https://github.com/ucsurf) · [Website](https://uc.surf) |
 
 Their dedication to security has contributed to the continuous improvement of our systems, ensuring the safety and privacy of our users and data.
