@@ -7,7 +7,7 @@
  * @link    Live demo: https://c2c.mirotalk.com
  * @license Open source: AGPLv3 | Commercial/closed source (official channel): https://docs.mirotalk.com/sites/c2c/
  * @author  Miroslav Pejic - miroslav.pejic.85@gmail.com
- * @version 1.6.12
+ * @version 1.6.13
  */
 
 require('dotenv').config();
@@ -68,7 +68,7 @@ const trustProxy = !!getEnvBoolean(process.env.TRUST_PROXY);
 const port = process.env.PORT || 8080;
 const host = process.env.HOST || `http://localhost:${port}`;
 
-const apiKeySecret = process.env.API_KEY_SECRET || 'mirotalkc2c_default_secret';
+const apiKeySecret = process.env.API_KEY_SECRET;
 const apiBasePath = '/api/v1'; // api endpoint path
 const apiDocs = host + apiBasePath + '/docs'; // api docs
 
@@ -476,7 +476,7 @@ app.post([`${apiBasePath}/meeting`], (req, res) => {
             header: req.headers,
             body: req.body,
         });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: api.getUnauthorizedError() });
     }
     const meetingURL = api.getMeetingURL();
     res.json({ meeting: meetingURL });
@@ -496,7 +496,7 @@ app.post([`${apiBasePath}/join`], (req, res) => {
             header: req.headers,
             body: req.body,
         });
-        return res.status(403).json({ error: 'Unauthorized!' });
+        return res.status(403).json({ error: api.getUnauthorizedError() });
     }
     const joinURL = api.getJoinURL(req.body);
     res.json({ join: joinURL });
@@ -577,6 +577,11 @@ server.listen(port, null, () => {
         ngrokStart();
     } else {
         log.debug('settings', getServerConfig());
+    }
+    if (!ServerApi.isOwnSecret(apiKeySecret)) {
+        log.warn(
+            'WARNING: API_KEY_SECRET is unset or set to the default value. REST API requests will be rejected until you set your own (e.g. "openssl rand -hex 32")'
+        );
     }
 });
 

@@ -10,6 +10,7 @@ const { redact } = require('../backend/logRedactor');
 const { getIceServers } = require('../backend/iceServers');
 const { getSessionSecret, DEFAULT_SESSION_SECRET } = require('../backend/sessionSecret');
 const { getJoinRoomBody } = require('../backend/lib/nodemailer');
+const ServerApi = require('../backend/api');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const clientSource = read('frontend/js/client.js');
@@ -68,6 +69,16 @@ describe('security: secrets', () => {
         assert.doesNotMatch(logged, /s[1-6]"/);
         assert.match(logged, /visible/);
         assert.equal(config.apiKeySecret, 's1');
+    });
+
+    it('refuses the REST API with a missing or publicly known API key', () => {
+        for (const secret of [undefined, '', 'mirotalkc2c_default_secret']) {
+            const api = new ServerApi('localhost', secret, secret);
+            assert.equal(api.isAuthorized(), false);
+            assert.match(api.getUnauthorizedError(), /API_KEY_SECRET/);
+        }
+        assert.equal(new ServerApi('localhost', 'my-key', 'my-key').isAuthorized(), true);
+        assert.equal(new ServerApi('localhost', 'wrong', 'my-key').isAuthorized(), false);
     });
 
     it('never signs sessions with a missing or publicly known secret', () => {

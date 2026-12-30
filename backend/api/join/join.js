@@ -7,7 +7,7 @@ async function getJoin() {
         // Use dynamic import with await
         const { default: fetch } = await import('node-fetch');
 
-        const API_KEY_SECRET = 'mirotalkc2c_default_secret';
+        const API_KEY_SECRET = 'your_api_key_secret';
         const MIROTALK_URL = 'https://c2c.mirotalk.com/api/v1/join';
         //const MIROTALK_URL = 'http://localhost:8080/api/v1/join';
 
