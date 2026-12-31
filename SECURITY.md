@@ -17,15 +17,15 @@ Thanks in advance for your support to make our products safer!
 
 ## 🙏 Acknowledgements
 
-We would like to extend our gratitude to the following individuals for their responsible disclosure of security vulnerabilities:
+We would like to extend our gratitude to the following individuals for their responsible disclosure of security vulnerabilities, grouped by year of acknowledgement (most recent first):
 
-| Name                  | Contact                                                          |
-| --------------------- | ---------------------------------------------------------------- |
-| `The Raw`             | [GitHub](https://github.com/therawdev)                           |
-| `Deleted user`        | [GitHub](https://github.com/ghost)                               |
-| `SoronaReports`       | [GitHub](https://github.com/SoronaReports)                       |
-| `Mathiaz`             | [GitHub](https://github.com/Mathiaz)                             |
-| `kta1kri`             | [GitHub](https://github.com/kta1kri)                             |
-| `Ugur Celik (ucsurf)` | [GitHub](https://github.com/ucsurf) · [Website](https://uc.surf) |
+### 2026
+
+- [Ugur Celik (ucsurf)](https://github.com/ucsurf) · [Website](https://uc.surf)
+- [kta1kri](https://github.com/kta1kri)
+- [Mathiaz](https://github.com/Mathiaz)
+- [SoronaReports](https://github.com/SoronaReports)
+- [Deleted user](https://github.com/ghost)
+- [The Raw](https://github.com/therawdev)
 
 Their dedication to security has contributed to the continuous improvement of our systems, ensuring the safety and privacy of our users and data.
